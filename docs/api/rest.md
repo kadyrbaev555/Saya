@@ -29,3 +29,9 @@ Guest access starts at GET /api/v1/appeals. /mine and /review expose owner and m
 ## Безопасность в опросе
 
 В answers опроса saya-week принимаются необязательные immediate_threat и unsafe_at_home. Отсутствие unsafe_at_home означает, что человек не ответил. Они добавляют в начало directions значения emergency и safety. Результат версии 2 имеет статус completed уже при первом чтении. Если дано согласие на внешнюю модель, её рекомендации могут появиться позже с повторным событием assessment.completed.
+
+## Опрос версии 3
+
+GET /api/v1/surveys/interview?version=3 возвращает saya-week версии 3 с массивом scale: пять описаний для оценок 0–4 каждой темы. Без параметра возвращается версия 2. POST submissions для версии 3 дополнительно принимает urgency (today, week, later), support (true, если есть на кого опереться) и priority (одна из пяти тем). Все поля необязательны, в версии 2 они отклоняются.
+
+GET assessments/{id} и weekly/history возвращают needs, упорядоченные по срочности: topic, level (now, week, plan, supported, unknown), reasons, first_step и direction. В версии 3 percentage равен null.
