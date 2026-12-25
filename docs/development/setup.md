@@ -23,6 +23,7 @@ auth-service, api-gateway, survey-service, assessment-service, ai-service.
 - Новый checkout: `make dev-init` создаёт инфраструктурные секреты и сервисные файлы.
 - Существующая установка: `make service-env` создаёт только отсутствующие сервисные файлы из существующего `backend/deployments/local/.env`; существующие файлы не перезаписываются.
 - Изменения применяются через `make dev-up` (пересоздание контейнеров; простой restart не перечитывает env_file).
+- Support Service использует базу saya_support. Для установки, созданной раньше, выполните `make service-env`: команда допишет `SUPPORT_DB_PASSWORD` в `backend/deployments/local/.env` и создаст `.env` сервиса. Затем запустите `make dev-up`.
 - Gemini и другие LLM-настройки меняйте в `backend/services/ai-service/.env`.
 - Compose передаёт каждому серверу только его env_file. Миграции читают DATABASE_URL того же сервиса.
 - Инфраструктурный файл используется для provisioning БД, RabbitMQ, Centrifugo и вспомогательного demo-инструмента. Сохранённые в нём старые сервисные настройки — источник первоначального переноса, а не активная конфигурация серверов.

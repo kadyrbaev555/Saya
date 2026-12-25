@@ -49,3 +49,9 @@ POST /api/v1/surveys/interview/signals принимает responses, ratings, ur
 POST /api/v1/assessments/{id}/outcomes принимает topic и outcome: helped, partly, no_help, not_tried или пустую строку, которая удаляет отметку. Ответ 204. Ошибка 400 возвращается, если по теме ничего не предлагалось или значение неизвестно, 404 — для чужого результата. Отметки о безопасности не принимаются.
 
 next_due в weekly/history наступает через 3 или 7 дней после последнего результата.
+
+## Каталог помощи
+
+GET /api/v1/support/organizations доступен без входа. kind: housing, jobs, psychologist или social; city: almaty, astana или пусто для общих служб страны. Сначала идут записи города, затем общие. source_date — дата источника, checked_on — день его просмотра, phone_confirmed_on — дата звонка, stale — предупреждение об устаревании.
+
+Роль ADMIN получает все записи через GET /api/v1/support/organizations/review и меняет их запросами POST /api/v1/support/organizations/{id}/confirm, /hide и /show.

@@ -6,9 +6,9 @@ import (
 	wp "saya/contracts/workflow/v1"
 )
 
-func registerAppeals(r *gin.Engine, service wp.AssessmentClient, auth pb.AuthClient, authenticate gin.HandlerFunc, fail func(*gin.Context, error)) {
-	base := "/api/v1/appeals"
-	moderator := func(c *gin.Context) {
+// adminOnly checks the current role, so a revoked moderator loses access at once.
+func adminOnly(auth pb.AuthClient, fail func(*gin.Context, error)) gin.HandlerFunc {
+	return func(c *gin.Context) {
 		u, err := auth.Me(c.Request.Context(), &pb.Identity{UserId: c.GetString("user_id")})
 		if err != nil {
 			c.Abort()
@@ -21,6 +21,11 @@ func registerAppeals(r *gin.Engine, service wp.AssessmentClient, auth pb.AuthCli
 		}
 		c.Set("moderator", true)
 	}
+}
+
+func registerAppeals(r *gin.Engine, service wp.AssessmentClient, auth pb.AuthClient, authenticate gin.HandlerFunc, fail func(*gin.Context, error)) {
+	base := "/api/v1/appeals"
+	moderator := adminOnly(auth, fail)
 	list := func(scope string) gin.HandlerFunc {
 		return func(c *gin.Context) {
 			v, err := service.Appeals(c.Request.Context(), &wp.AppealQuery{Scope: scope, UserId: c.GetString("user_id"), Moderator: c.GetBool("moderator")})

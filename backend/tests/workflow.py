@@ -63,3 +63,8 @@ code,assistant=call('/surveys/interview/assistant',token);assert code==200 and s
 assert call(signals,token,dict(text,consent=False))[0]==400 and call(signals,token,{'responses':{'other':'x'},'consent':True})[0]==400
 if not assistant['signals']:assert call(signals,token,dict(text,consent=True))[0]==503
 print('PASS text analysis requires login and consent and is off unless the server enables it')
+catalogue='/support/organizations'
+code,found=call(catalogue+'?kind=housing&city=astana');assert code==200 and found['items'] and all(v['city']in('astana','')and v['source']and'hidden'not in v for v in found['items']),found
+assert call(catalogue+'?kind=other')[0]==400 and call(catalogue+'?kind=jobs&city=paris')[0]==400
+assert call(catalogue+'/review')[0]==401 and call(catalogue+'/review',token)[0]==403 and call(catalogue+'/line-1414/hide',token,{})[0]==403
+print('PASS public catalogue lists sourced contacts by city and only a moderator can change it')

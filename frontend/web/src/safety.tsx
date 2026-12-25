@@ -7,7 +7,8 @@ export const safetyLabels: Record<Safety, string> = {
   urgent: "Мне нужна экстренная помощь сейчас",
 };
 
-// Checked against gov.kz on 2026-12-25: /situations/677.
+// Checked against gov.kz on 2026-12-25: /situations/677. These numbers stay in
+// the code on purpose: they must be shown even when the server is unavailable.
 export function SafetyContacts() {
   return (
     <ul className="contacts">
@@ -21,7 +22,7 @@ export function SafetyContacts() {
         <a href="tel:111">111 · Защита семьи, женщин и детей, круглосуточно</a>
       </li>
       <li>
-        <a href="tel:150">150 · Телефон доверия, круглосуточно и анонимно</a>
+        <a href="tel:150">150 · Телефон доверия</a>
       </li>
       <li>
         <a

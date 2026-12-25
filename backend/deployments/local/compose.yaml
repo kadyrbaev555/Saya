@@ -24,6 +24,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       SURVEY_DB_PASSWORD: ${SURVEY_DB_PASSWORD}
       ASSESSMENT_DB_PASSWORD: ${ASSESSMENT_DB_PASSWORD}
+      SUPPORT_DB_PASSWORD: ${SUPPORT_DB_PASSWORD:?run make service-env}
     volumes: ['../../infrastructure/docker/init-databases.sh:/init.sh:ro']
     command: sh /init.sh
     depends_on:
@@ -162,6 +163,35 @@ services:
         condition: service_completed_successfully
       rabbitmq:
         condition: service_healthy
+
+  migrate-support:
+    image: golang:1.25.1-alpine
+    working_dir: /src
+    volumes: ['../../..:/src:ro']
+    env_file: [../../services/support-service/.env]
+    environment:
+      GOOSE_DRIVER: postgres
+    command: sh -c 'export GOOSE_DBSTRING="$$DATABASE_URL"; go run github.com/pressly/goose/v3/cmd/goose@v3.26.0 -dir backend/services/support-service/migrations up'
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+  support:
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, /probe, grpc]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+      start_period: 10s
+    build:
+      context: ../../..
+      dockerfile: backend/infrastructure/docker/Dockerfile
+      args:
+        SERVICE: support-service
+    env_file: [../../services/support-service/.env]
+    depends_on:
+      migrate-support:
+        condition: service_completed_successfully
 
   ai:
     restart: unless-stopped
