@@ -7,7 +7,7 @@ import '../auth/session.dart';
 import '../support/support.dart';
 
 final surveyProvider = FutureProvider(
-  (ref) => ref.read(apiProvider).request('/surveys/interview'),
+  (ref) => ref.read(apiProvider).request('/surveys/interview?version=3'),
 );
 String operationKey() {
   final random = Random.secure();
@@ -31,6 +31,7 @@ const topicLabels = {
   'connection': 'Общение',
   'daily': 'Повседневные дела',
   'priority': 'Приоритет',
+  'safety': 'Безопасность',
 };
 const needLabels = {
   'housing': 'Жильё',
@@ -46,19 +47,29 @@ const safetyLabels = {
   'unsafe': 'Дома мне небезопасно',
   'urgent': 'Мне нужна экстренная помощь сейчас',
 };
-const ratingLabels = [
-  'Совсем не отвечала',
-  'В малой степени',
-  'Частично',
-  'В основном',
-  'Полностью',
-];
+const urgencyLabels = {
+  'today': 'Сегодня',
+  'week': 'На этой неделе',
+  'later': 'Может подождать',
+};
 
 class _SurveyPageState extends ConsumerState<SurveyPage> {
   final responses = <String, String>{};
   final ratings = <String, int>{};
   final needs = <String>{};
+  final urgency = <String, String>{};
+  final support = <String, bool>{};
+  // Topics that are fine now but may get worse soon.
+  final worsening = <String>{};
+  String? priority;
   final focusByTopic = <String, String>{};
+  bool detailed(String topic) =>
+      (ratings[topic] ?? 4) <= 2 || worsening.contains(topic);
+  // Details of a topic that is no longer difficult are not submitted.
+  Map<String, T> details<T>(Map<String, T> values) => {
+    for (final e in values.entries)
+      if (detailed(e.key)) e.key: e.value,
+  };
   bool assisted = false, choosing = false;
   int focusRequest = 0;
   String? focusNotice;
@@ -115,6 +126,43 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
     if ((ratings['expenses'] ?? 4) > 1) needs.remove('financial');
   }
 
+  String answerSummary(Map question) {
+    final id = question['id'] as String;
+    final scale = question['scale'] as List?;
+    final parts = [
+      if (ratings[id] != null) scale?[ratings[id]!] as String?,
+      if (id == 'priority') topicLabels[priority],
+      if (detailed(id)) urgencyLabels[urgency[id]],
+      responses[id]?.trim(),
+    ].whereType<String>().where((v) => v.isNotEmpty);
+    return parts.isEmpty ? 'Без ответа' : parts.join(' · ');
+  }
+
+  Widget choices<T>(
+    Map<T, String> options,
+    T? selected,
+    void Function(T?) select,
+  ) => Wrap(
+    spacing: 6,
+    runSpacing: 6,
+    children: [
+      for (final e in options.entries)
+        ChoiceChip(
+          label: Text(e.value),
+          selected: selected == e.key,
+          onSelected: (v) => setState(() => select(v ? e.key : null)),
+        ),
+    ],
+  );
+
+  void put<T>(Map<String, T> values, String topic, T? value) {
+    if (value == null) {
+      values.remove(topic);
+    } else {
+      values[topic] = value;
+    }
+  }
+
   Future<void> submit(Map<String, dynamic> survey) async {
     final body = <String, dynamic>{
       'questionnaire_id': survey['id'],
@@ -124,6 +172,9 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
           if (e.value.trim().isNotEmpty) e.key: e.value.trim(),
       },
       'ratings': ratings,
+      'urgency': details(urgency),
+      'support': details(support),
+      'priority': priority ?? '',
       'question_focus': focusByTopic,
       'summary': summary.text.trim(),
       'needs': needs.toList(),
@@ -291,34 +342,66 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                         ),
                         onChanged: (s) => responses[id] = s,
                       ),
-                      if (id != 'priority') ...[
-                        const Text(
-                          'Насколько ситуация в этой сфере отвечала вашим потребностям?',
+                      if (id == 'priority') ...[
+                        const Text('Что важнее решить первым?'),
+                        choices(
+                          {
+                            for (final v in qs)
+                              if (v['id'] != 'priority')
+                                v['id'] as String: topicLabels[v['id']]!,
+                          },
+                          priority,
+                          (v) => priority = v,
                         ),
-                        Wrap(
-                          spacing: 6,
-                          children: [
-                            for (var i = 0; i < 5; i++)
-                              ChoiceChip(
-                                label: Text('$i'),
-                                selected: ratings[id] == i,
-                                onSelected:
-                                    (v) => setState(() {
-                                      if (v) {
-                                        ratings[id] = i;
-                                      } else {
-                                        ratings.remove(id);
-                                      }
-                                    }),
-                              ),
-                          ],
+                      ] else ...[
+                        const Text('Что ближе к вашей ситуации?'),
+                        choices(
+                          (question['scale'] as List? ?? [])
+                              .cast<String>()
+                              .asMap(),
+                          ratings[id],
+                          (v) => put(ratings, id, v),
                         ),
-                        Text(
-                          ratings[id] == null
-                              ? '0 — совсем не отвечала, 4 — полностью'
-                              : ratingLabels[ratings[id]!],
-                        ),
+                        if ((ratings[id] ?? 4) > 2)
+                          CheckboxListTile(
+                            value: worsening.contains(id),
+                            title: const Text(
+                              'В ближайшие дни может стать хуже',
+                            ),
+                            onChanged:
+                                (v) => setState(
+                                  () =>
+                                      v!
+                                          ? worsening.add(id)
+                                          : worsening.remove(id),
+                                ),
+                          ),
+                        if (detailed(id)) ...[
+                          const SizedBox(height: 12),
+                          const Text('Когда это нужно решить?'),
+                          choices(
+                            urgencyLabels,
+                            urgency[id],
+                            (v) => put(urgency, id, v),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text('Есть ли на кого опереться?'),
+                          choices(
+                            const {true: 'Есть', false: 'Нет'},
+                            support[id],
+                            (v) => put(support, id, v),
+                          ),
+                        ],
                       ],
+                      const ExpansionTile(
+                        title: Text('Тяжело прямо сейчас?'),
+                        children: [
+                          Text(
+                            'SAYA не читает ответы в реальном времени. Можно сразу позвонить.',
+                          ),
+                          SafetyContacts(),
+                        ],
+                      ),
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: choosing ? null : next,
@@ -333,6 +416,8 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                                 : () {
                                   responses.remove(id);
                                   ratings.remove(id);
+                                  worsening.remove(id);
+                                  if (id == 'priority') priority = null;
                                   next();
                                 },
                         child: const Text('Пропустить вопрос'),
@@ -360,12 +445,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                       for (final e in qs.indexed)
                         ListTile(
                           title: Text(topicLabels[e.$2['id']]!),
-                          subtitle: Text(responses[e.$2['id']] ?? 'Без ответа'),
-                          trailing: Text(
-                            ratings.containsKey(e.$2['id'])
-                                ? '${ratings[e.$2['id']]}/4'
-                                : '—',
-                          ),
+                          subtitle: Text(answerSummary(e.$2 as Map)),
                           onTap:
                               loading
                                   ? null
@@ -428,6 +508,8 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                                         ratings.isNotEmpty ||
                                         summary.text.trim().isNotEmpty ||
                                         needs.isNotEmpty ||
+                                        priority != null ||
+                                        details(urgency).isNotEmpty ||
                                         atRisk)
                                 ? () => submit(data)
                                 : null,

@@ -6,6 +6,7 @@ import '../../core/realtime/realtime.dart';
 import '../auth/session.dart';
 import '../surveys/survey.dart';
 import 'android_reminders.dart';
+import 'needs.dart';
 
 final weeklyProvider = FutureProvider.autoDispose.family<
   Map<String, dynamic>,
@@ -196,9 +197,14 @@ class _WeekCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percentage = entry['percentage'] as int?;
-    final comparable = entry['version'] == 2 && previous?['version'] == 2;
+    final version = entry['version'] as int? ?? 1;
+    final comparable = version >= 2 && previous?['version'] == version;
+    final levels = {
+      if (comparable)
+        for (final n in topicNeeds(previous!)) n['topic']: n['level'],
+    };
     final old = comparable ? (previous?['percentage'] as int?) : null;
-    final ratings = entry['ratings'] as Map? ?? {};
+    final ratings = version == 3 ? {} : entry['ratings'] as Map? ?? {};
     final oldRatings = comparable ? ((previous?['ratings'] as Map?) ?? {}) : {};
     final directions =
         (entry['directions'] as List? ?? []).whereType<String>().toSet();
@@ -224,6 +230,12 @@ class _WeekCard extends StatelessWidget {
                     ? 'Без изменения общей оценки'
                     : '${percentage > old ? 'Общая оценка выросла' : 'Общая оценка снизилась'} на ${(percentage - old).abs()} п. п.',
               ),
+            if (version == 3)
+              for (final n in topicNeeds(entry))
+                if (n['level'] != 'unknown')
+                  Text(
+                    '${topicLabels[n['topic']]} · ${levelLabels[n['level']]}${levels[n['topic']] == null || levels[n['topic']] == n['level'] ? '' : ' (было: ${levelLabels[levels[n['topic']]]!.toLowerCase()})'}',
+                  ),
             for (final e in ratings.entries)
               Text(
                 '${topicLabels[e.key] ?? e.key} · ${e.value}/4${oldRatings[e.key] == null ? '' : ' (${delta(e.value - oldRatings[e.key])})'}',

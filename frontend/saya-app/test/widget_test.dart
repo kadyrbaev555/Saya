@@ -49,16 +49,17 @@ class FakeApi extends Api {
       expect(body!.keys, unorderedEquals(['topic', 'ratings', 'consent']));
       return {'focus': 'resources'};
     }
-    if (path == '/surveys/interview')
+    if (path == '/surveys/interview?version=3')
       return {
         'id': 'saya-week',
-        'version': 2,
+        'version': 3,
         'disclaimer': 'Демонстрационный опрос',
         'questions': [
           {
             'id': 'housing',
             'label': 'Где вы жили?',
             'variants': {'resources': 'Что помогало с жильём?'},
+            'scale': ['Негде', 'Ненадолго', 'Ненадёжное', 'Подходит', 'Стабильное'],
           },
           {'id': 'priority', 'label': 'Демонстрация: информация'},
         ],
@@ -66,6 +67,9 @@ class FakeApi extends Api {
     if (path == '/surveys/submissions') {
       submitted = true;
       expect(body?['ratings'], {'housing': 1});
+      expect(body?['urgency'], {'housing': 'week'});
+      expect(body?['support'], {'housing': false});
+      expect(body?['priority'], 'housing');
       expect(body?['responses'], {'housing': 'Ищу жильё'});
       expect(body?['answers'], {
         'immediate_threat': false,
@@ -79,8 +83,18 @@ class FakeApi extends Api {
         'id': 'demo-assessment',
         'status': 'completed',
         'provider': 'self-report',
-        'version': 2,
+        'version': 3,
         'ratings': {'housing': 1},
+        'needs': [
+          {
+            'topic': 'housing',
+            'level': 'week',
+            'reasons': ['Решить это нужно на этой неделе'],
+            'first_step': 'Посмотрите жильё',
+            'direction': 'housing',
+          },
+          {'topic': 'work', 'level': 'unknown'},
+        ],
         'directions': ['housing'],
         'summary': 'Подтверждено',
         'disclaimer': 'Не диагноз',
@@ -227,11 +241,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Что помогало с жильём?'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'Ищу жильё');
-    await tester.tap(find.text('1'));
-    await tester.ensureVisible(find.text('Дальше'));
-    await tester.tap(find.text('Дальше'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Пропустить вопрос'));
+    Future<void> choose(String label) async {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    await choose('Ненадолго');
+    await choose('На этой неделе');
+    await choose('Нет');
+    await choose('Дальше');
+    await choose('Жильё');
+    await choose('Проверить ответы');
+    expect(
+      find.text('Ненадолго · На этой неделе · Ищу жильё'),
+      findsOneWidget,
+    );
     await tester.pumpAndSettle();
     final consent = find.text(
       'Подтверждаю описание и оценки. Сохранить их и ответы в SAYA.',
@@ -247,6 +277,9 @@ void main() {
     await tester.tap(find.text('Сохранить результат'));
     await tester.pumpAndSettle();
     expect(find.text('Результат готов'), findsOneWidget);
+    expect(find.text('Жильё · На этой неделе'), findsOneWidget);
+    expect(find.text('Работа · Мало данных'), findsOneWidget);
+    expect(find.text('Куда ещё обратиться'), findsNothing);
     expect(find.text('Подтверждено'), findsOneWidget);
     await tester.tap(find.text('Вернуться в профиль'));
     await tester.pumpAndSettle();
