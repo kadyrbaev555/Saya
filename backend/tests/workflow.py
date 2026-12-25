@@ -68,3 +68,23 @@ code,found=call(catalogue+'?kind=housing&city=astana');assert code==200 and foun
 assert call(catalogue+'?kind=other')[0]==400 and call(catalogue+'?kind=jobs&city=paris')[0]==400
 assert call(catalogue+'/review')[0]==401 and call(catalogue+'/review',token)[0]==403 and call(catalogue+'/line-1414/hide',token,{})[0]==403
 print('PASS public catalogue lists sourced contacts by city and only a moderator can change it')
+other_id=call('/surveys/submissions',other,dict(weekly,idempotency_key=str(uuid.uuid4())))[1]['id'];assert call('/assessments/'+other_id,other)[0]==200
+for path in('/assessments/'+operation['id']+'/delete','/surveys/delete','/users/me/delete'):assert call(path,None,{'password':'x'})[0]==401,path
+assert call('/users/me/export')[0]==401
+code,data=call('/users/me/export',token);assert code==200 and len(data['surveys'])==3 and len(data['assessments']['results'])==3 and data['account']['phone'],data
+assert operation['id']in{v['id']for v in data['surveys']}and token not in json.dumps(data)
+assert call('/assessments/'+operation['id']+'/delete',other,{})[0]==204 and call('/assessments/'+operation['id'],token)[0]==200
+for i in range(2):assert call('/assessments/'+operation['id']+'/delete',token,{})[0]==204
+assert call('/assessments/'+operation['id'],token)[0]==404
+code,history=call('/weekly/history',token);assert operation['id']not in{v['id']for v in history['entries']}and history['next_due']>0,history
+assert call('/surveys/delete',token,{})[0]==204
+code,data=call('/users/me/export',token);assert not data['surveys']and not data['assessments']['results']and data['account'],data
+assert call('/users/me/delete',other,{'password':'wrong'})[0]==403 and call('/users/me',other)[0]==200
+assert call('/users/me/delete',other,{'password':'demo-password-with-entropy'})[0]==204
+assert call('/users/me',other)[0]==404 and call('/users/me/export',other)[0]==404
+for i in range(30):
+ code,history=call('/weekly/history',other)
+ if code==200 and not history['entries']:break
+ time.sleep(1)
+assert not history['entries']and call('/assessments/'+other_id,other)[0]==404,history
+print('PASS only the owner exports and deletes surveys and the account; other services are erased too')

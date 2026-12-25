@@ -402,6 +402,10 @@ func run() error {
 		}
 		c.JSON(202, gin.H{"id": v.Id, "status": v.Status})
 	})
+	registerPersonalData(r, client, survey, assessment, authenticate, fail, func(c *gin.Context) {
+		cookie(c, "saya_refresh", "", -1, true)
+		cookie(c, "saya_csrf", "", -1, false)
+	})
 	registerAppeals(r, assessment, client, authenticate, fail)
 	supportConn, err := grpc.NewClient(cfg.SupportAddress, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
