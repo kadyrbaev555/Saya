@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { authorized } from "./api";
 import { directions, topics } from "./survey";
-import { levels, type Need } from "./needs";
+import { levels, mainNeeds, type Need } from "./needs";
 
 interface Entry {
   id: string;
@@ -71,11 +71,25 @@ export function Weekly({ history = false }: { history?: boolean }) {
     (latest.reminder_due ||
       (latest.next_due > 0 && latest.next_due * 1000 <= now));
   const entries = pages.flatMap((p) => p.entries);
+  const last = latest?.entries[0];
+  // The next result is more useful when the person has told what worked.
+  const unreported =
+    last?.version === 3 &&
+    mainNeeds(last.needs ?? []).some((need) => !need.outcome);
   return (
     <>
       <div className="weekly-invite">
         {due ? (
-          <Link to="/survey">Пора пройти опрос о неделе →</Link>
+          <>
+            <Link to="/survey">Пора пройти опрос о неделе →</Link>
+            {unreported && (
+              <p>
+                <Link to={"/assessment/" + encodeURIComponent(last.id)}>
+                  Сначала отметьте, помогло ли то, что было предложено
+                </Link>
+              </p>
+            )}
+          </>
         ) : history && latest?.next_due ? (
           <span>Следующий опрос · {date(latest.next_due)}</span>
         ) : null}
