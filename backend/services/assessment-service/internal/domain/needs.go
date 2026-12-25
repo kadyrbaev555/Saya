@@ -6,8 +6,8 @@ import "slices"
 // any rule so that results from different rules are never compared silently.
 //
 // 1: ratings, requests, safety and urgency. 2: the chosen priority leads its level.
-// 3: the change since the previous result.
-const RulesVersion = 3
+// 3: the change since the previous result. 4: the chosen priority is at least planned.
+const RulesVersion = 4
 
 type Level string
 
@@ -87,7 +87,13 @@ func Evaluate(a Answers) []Need {
 		requested[requests[need]] = true
 	}
 	for _, t := range topics {
-		needs = append(needs, topicNeed(a, t.id, t.basic, requested[t.id]))
+		n := topicNeed(a, t.id, t.basic, requested[t.id])
+		if t.id == a.Priority {
+			// Choosing what to solve first is a request even without a rating.
+			n.Level = n.Level.raise(LevelPlan)
+			n.Reasons = append(n.Reasons, "priority")
+		}
+		needs = append(needs, n)
 	}
 	if a.Previous != nil {
 		levels := statedLevels(a)
@@ -196,7 +202,7 @@ func topicNeed(a Answers, topic string, basic, requested bool) Need {
 	return n
 }
 
-// Directions lists the kinds of help for urgent and requested needs in order.
+// Directions lists the kinds of help for urgent, requested and chosen needs in order.
 // Financial help is public fundraising and needs a separate explicit request.
 func Directions(a Answers, needs []Need) []string {
 	var out []string
@@ -220,7 +226,7 @@ func Directions(a Answers, needs []Need) []string {
 				add(request)
 			}
 		}
-		if n.Level != LevelNow && n.Level != LevelWeek {
+		if n.Level != LevelNow && n.Level != LevelWeek && n.Topic != a.Priority {
 			continue
 		}
 		for _, t := range topics {
