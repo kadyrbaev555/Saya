@@ -4,14 +4,15 @@ import { Weekly } from "./history";
 import { directions } from "./survey";
 import { authorized } from "./api";
 import { SafetyContacts } from "./safety";
+import { Directory } from "./directory";
 import "./support.css";
 
 const Housing = lazy(() => import("./housing"));
 const descriptions: Record<string, string> = {
-  housing: "Посуточная аренда в Алматы",
-  jobs: "Вакансии по вашим навыкам",
-  psychologist: "Подготовить обращение",
-  social: "Волонтёрские организации",
+  housing: "Аренда на ночь и центры временного проживания",
+  jobs: "Вакансии и карьерные центры",
+  psychologist: "Телефоны доверия и консультации",
+  social: "Пособия, фонды, юрист, волонтёры",
   safety: "Если дома небезопасно",
   emergency: "Номера служб Казахстана",
 };
@@ -122,7 +123,7 @@ function Jobs() {
     </>
   );
 }
-function Draft({ social }: { social: boolean }) {
+function Draft() {
   const [draft, setDraft] = useState(""),
     [notice, setNotice] = useState(""),
     edited = useRef(false);
@@ -175,43 +176,6 @@ function Draft({ social }: { social: boolean }) {
         Скопировать обращение
       </button>
       {notice && <p role="status">{notice}</p>}
-      {social ? (
-        <ul className="contacts">
-          <li>
-            <a href="https://t.me/BIRGEMIZ2020">Написать Birgemiz в Telegram</a>
-          </li>
-          <li>
-            <a href="https://qazvolunteer.kz/ru/contacts">
-              Региональные контакты Qazvolunteer
-            </a>
-          </li>
-          <li>
-            <a href="https://dobrye-dela.kz/">Добрые дела Алматы</a>
-          </li>
-          <li>
-            <a href="https://qazvolunteer.kz/ru">
-              Найти волонтёрскую организацию
-            </a>
-          </li>
-        </ul>
-      ) : (
-        <ul className="contacts">
-          <li>
-            <a href="tel:1303">1303 · Центр психического здоровья Алматы</a>
-          </li>
-          <li>
-            <a href="tel:150">150 · Помощь детям, молодёжи и семьям</a>
-          </li>
-          <li>
-            <a href="https://www.gov.kz/org/almaty-densaulyk/press/news/details/1220242?lang=ru">
-              Информация городской службы
-            </a>
-          </li>
-          <li>
-            <Link to="/survey">Перейти к опросу</Link>
-          </li>
-        </ul>
-      )}
     </>
   );
 }
@@ -230,9 +194,13 @@ export function Support({ signedIn }: { signedIn: boolean }) {
       {kind === "housing" ? (
         <Suspense fallback={<p>Загружаем районы…</p>}>
           <Housing />
+          <Directory kind="housing" title="Где временно остановиться" />
         </Suspense>
       ) : kind === "jobs" ? (
-        <Jobs />
+        <>
+          <Jobs />
+          <Directory kind="jobs" title="Карьерные центры" />
+        </>
       ) : kind === "safety" ? (
         <>
           <SafetyContacts />
@@ -258,7 +226,11 @@ export function Support({ signedIn }: { signedIn: boolean }) {
           ))}
         </ul>
       ) : (
-        <Draft key={kind} social={kind === "social"} />
+        <div key={kind}>
+          <Directory kind={kind} title="Куда обратиться" />
+          <h2>Подготовить обращение</h2>
+          <Draft />
+        </div>
       )}
     </section>
   );

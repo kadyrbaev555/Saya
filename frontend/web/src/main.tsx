@@ -1,6 +1,7 @@
 import { Survey } from "./survey";
 import { Assessment, ProfileUpdates } from "./assessment";
 import { Home, Support } from "./support";
+import { DirectoryReview } from "./directory";
 import { History } from "./history";
 import { Appeals } from "./appeals";
 import { QuickExit } from "./safety";
@@ -267,7 +268,7 @@ function App() {
   const from = location.state?.from;
   const destination =
     typeof from === "string" &&
-    /^\/(home|profile|survey|history|assessment\/[a-zA-Z0-9-]+|support\/[a-z]+|appeals\/(mine|review))$/.test(
+    /^\/(home|profile|survey|history|assessment\/[a-zA-Z0-9-]+|support\/[a-z]+|appeals\/(mine|review)|catalogue\/review)$/.test(
       from,
     )
       ? from
@@ -357,6 +358,18 @@ function App() {
                 )
               }
             />
+            <Route
+              path="/catalogue/review"
+              element={
+                user?.role === "ADMIN" ? (
+                  <DirectoryReview />
+                ) : user ? (
+                  <Navigate to="/profile" replace />
+                ) : (
+                  signIn
+                )
+              }
+            />
             <Route path="/home" element={user ? <Home /> : signIn} />
             <Route path="/history" element={user ? <History /> : signIn} />
             <Route
@@ -412,9 +425,14 @@ function App() {
                       <Link to="/appeals/mine">Моя анкета</Link>
                     </p>
                     {user.role === "ADMIN" && (
-                      <p>
-                        <Link to="/appeals/review">Модерация анкет</Link>
-                      </p>
+                      <>
+                        <p>
+                          <Link to="/appeals/review">Модерация анкет</Link>
+                        </p>
+                        <p>
+                          <Link to="/catalogue/review">Проверка каталога</Link>
+                        </p>
+                      </>
                     )}
                     <button
                       className="primary"
