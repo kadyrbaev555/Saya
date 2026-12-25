@@ -11,7 +11,7 @@ INSERT INTO organizations(id,name,kinds,city,address,phones,url,hours,conditions
  NULL,'2026-12-25'),
 ('demeu-astana','Центр ресоциализации «Демеу»',
  ARRAY['housing'],'astana','ул. Чехоева, 14А',
- '[{"number": "+7 7172 53-16-48", "label": ""}, {"number": "+7 7172 53-18-24", "label": ""}]',
+ '[{"number": "+7 7172 53-16-48", "label": "Помощь людям без жилья в Астане"}, {"number": "+7 7172 53-18-24", "label": "Помощь людям без жилья в Астане"}]',
  '','',
  'Людям без постоянного жилья: проживание до года, место на ночь или дневное отделение по рабочим дням. Нужно согласие человека и отсутствие медицинских противопоказаний.',
  'https://newtimes.kz/obshchestvo/223597-tysiachi-obrashchenii-i-sotni-reidov-vlasti-astany-rasskazali-kak-pomoch-bezdomnym',
