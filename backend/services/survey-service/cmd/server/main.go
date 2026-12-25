@@ -10,6 +10,8 @@ import (
 	"saya/survey-service/internal/adapters"
 	"saya/survey-service/internal/application"
 	"saya/survey-service/internal/bootstrap"
+	"saya/survey-service/internal/domain"
+	"time"
 )
 
 func main() {
@@ -34,7 +36,9 @@ func run() error {
 	platform.Supervise(ctx, "outbox", func(c context.Context) error {
 		return platform.Relay(c, db, cfg.RabbitURL, "saya.assessment.v1")
 	})
+	repo := adapters.Repository{DB: db}
+	platform.Every(ctx, time.Hour, func(c context.Context) error { return repo.Purge(c, domain.Retention) })
 	return platform.Serve(ctx, func(s *grpc.Server) {
-		pb.RegisterSurveyServer(s, &adapters.Server{Service: application.Service{Repo: adapters.Repository{DB: db}}})
+		pb.RegisterSurveyServer(s, &adapters.Server{Service: application.Service{Repo: repo}})
 	})
 }

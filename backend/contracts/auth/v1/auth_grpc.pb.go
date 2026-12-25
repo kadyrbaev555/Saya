@@ -26,6 +26,8 @@ const (
 	Auth_Refresh_FullMethodName             = "/saya.auth.v1.Auth/Refresh"
 	Auth_Logout_FullMethodName              = "/saya.auth.v1.Auth/Logout"
 	Auth_Me_FullMethodName                  = "/saya.auth.v1.Auth/Me"
+	Auth_Export_FullMethodName              = "/saya.auth.v1.Auth/Export"
+	Auth_DeleteAccount_FullMethodName       = "/saya.auth.v1.Auth/DeleteAccount"
 )
 
 // AuthClient is the client API for Auth service.
@@ -39,6 +41,8 @@ type AuthClient interface {
 	Refresh(ctx context.Context, in *RefreshRequest, opts ...grpc.CallOption) (*Session, error)
 	Logout(ctx context.Context, in *RefreshRequest, opts ...grpc.CallOption) (*Empty, error)
 	Me(ctx context.Context, in *Identity, opts ...grpc.CallOption) (*User, error)
+	Export(ctx context.Context, in *Identity, opts ...grpc.CallOption) (*PersonalData, error)
+	DeleteAccount(ctx context.Context, in *AccountDeletion, opts ...grpc.CallOption) (*Empty, error)
 }
 
 type authClient struct {
@@ -119,6 +123,26 @@ func (c *authClient) Me(ctx context.Context, in *Identity, opts ...grpc.CallOpti
 	return out, nil
 }
 
+func (c *authClient) Export(ctx context.Context, in *Identity, opts ...grpc.CallOption) (*PersonalData, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PersonalData)
+	err := c.cc.Invoke(ctx, Auth_Export_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) DeleteAccount(ctx context.Context, in *AccountDeletion, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, Auth_DeleteAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServer is the server API for Auth service.
 // All implementations must embed UnimplementedAuthServer
 // for forward compatibility.
@@ -130,6 +154,8 @@ type AuthServer interface {
 	Refresh(context.Context, *RefreshRequest) (*Session, error)
 	Logout(context.Context, *RefreshRequest) (*Empty, error)
 	Me(context.Context, *Identity) (*User, error)
+	Export(context.Context, *Identity) (*PersonalData, error)
+	DeleteAccount(context.Context, *AccountDeletion) (*Empty, error)
 	mustEmbedUnimplementedAuthServer()
 }
 
@@ -160,6 +186,12 @@ func (UnimplementedAuthServer) Logout(context.Context, *RefreshRequest) (*Empty,
 }
 func (UnimplementedAuthServer) Me(context.Context, *Identity) (*User, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Me not implemented")
+}
+func (UnimplementedAuthServer) Export(context.Context, *Identity) (*PersonalData, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Export not implemented")
+}
+func (UnimplementedAuthServer) DeleteAccount(context.Context, *AccountDeletion) (*Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteAccount not implemented")
 }
 func (UnimplementedAuthServer) mustEmbedUnimplementedAuthServer() {}
 func (UnimplementedAuthServer) testEmbeddedByValue()              {}
@@ -308,6 +340,42 @@ func _Auth_Me_Handler(srv interface{}, ctx context.Context, dec func(interface{}
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Auth_Export_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Identity)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).Export(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_Export_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).Export(ctx, req.(*Identity))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_DeleteAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AccountDeletion)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).DeleteAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_DeleteAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).DeleteAccount(ctx, req.(*AccountDeletion))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Auth_ServiceDesc is the grpc.ServiceDesc for Auth service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -342,6 +410,14 @@ var Auth_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Me",
 			Handler:    _Auth_Me_Handler,
+		},
+		{
+			MethodName: "Export",
+			Handler:    _Auth_Export_Handler,
+		},
+		{
+			MethodName: "DeleteAccount",
+			Handler:    _Auth_DeleteAccount_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

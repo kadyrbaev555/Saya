@@ -9,3 +9,5 @@ Assessment.History returns completed assessments for the authenticated owner and
 Assessment exposes Appeals, MutateAppeal, Checkout, BindPayoutCard, CardCallback, PaymentCallback and PayoutCallback. Owner identity and moderator privileges are supplied by Gateway after authentication. The service checks current recommendation, ownership and payment signatures.
 
 Support exposes List and Review from backend/contracts/proto/support/v1/support.proto. Gateway checks the ADMIN role before a review request.
+
+Survey and Assessment expose Export, Delete and Erase for the owner supplied by Gateway or Auth. Auth exposes Export and DeleteAccount. Survey.Input and Assessment.Input return NotFound only when the record does not exist: callers treat it as a deletion.

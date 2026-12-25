@@ -55,3 +55,12 @@ next_due в weekly/history наступает через 3 или 7 дней п�
 GET /api/v1/support/organizations доступен без входа. kind: housing, jobs, psychologist или social; city: almaty, astana или пусто для общих служб страны. Сначала идут записи города, затем общие. source_date — дата источника, checked_on — день его просмотра, phone_confirmed_on — дата звонка, stale — предупреждение об устаревании.
 
 Роль ADMIN получает все записи через GET /api/v1/support/organizations/review и меняет их запросами POST /api/v1/support/organizations/{id}/confirm, /hide и /show.
+
+## Управление данными
+
+Все запросы требуют входа и касаются только данных владельца.
+
+- GET /api/v1/users/me/export — JSON с полями exported_at, account, surveys и assessments.
+- POST /api/v1/assessments/{id}/delete — удаляет опрос и результат. Ответ 204 и для уже удалённого или чужого id; чужие данные не меняются.
+- POST /api/v1/surveys/delete — удаляет все опросы, результаты и анкету.
+- POST /api/v1/users/me/delete с полем password — удаляет аккаунт. 403 — неверный пароль, 409 — единственный администратор.

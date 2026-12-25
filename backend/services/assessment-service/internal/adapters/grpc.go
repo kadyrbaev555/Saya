@@ -72,8 +72,11 @@ func (s Server) SetOutcome(c context.Context, v *pb.OutcomeRequest) (*pb.Empty, 
 }
 func (s Server) Input(c context.Context, v *pb.OwnedID) (*pb.Submission, error) {
 	r, e := s.Service.Repo.Input(c, v.Id, v.UserId)
-	if e != nil {
+	if e == domain.ErrNotFound {
 		return nil, status.Error(codes.NotFound, "input unavailable")
+	}
+	if e != nil {
+		return nil, status.Error(codes.Internal, "input unavailable")
 	}
 	return &pb.Submission{UserId: v.UserId, Version: r.SourceVersion, Ratings: r.Ratings, Needs: r.Needs, ExternalLlmConsent: r.ExternalConsent, Answers: map[string]bool{"immediate_threat": r.ImmediateThreat, "information_requested": r.InformationRequested}}, nil
 }

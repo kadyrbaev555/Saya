@@ -9,6 +9,8 @@ service Auth {
  rpc Refresh(RefreshRequest) returns (Session);
  rpc Logout(RefreshRequest) returns (Empty);
  rpc Me(Identity) returns (User);
+ rpc Export(Identity) returns (PersonalData);
+ rpc DeleteAccount(AccountDeletion) returns (Empty);
 }
 message Credentials { string email = 1; string password = 2; }
 message RefreshRequest { string token = 1; }
@@ -16,6 +18,9 @@ message Identity { string user_id = 1; }
 message User { string id = 1; string email = 2; string role = 3; }
 message Session { string access_token = 1; string refresh_token = 2; User user = 3; }
 message Empty {}
+message AccountDeletion { string user_id = 1; string password = 2; }
+// A JSON document for the owner of the data.
+message PersonalData { bytes json = 1; }
 
 message RealtimeRequest { string user_id = 1; string channel = 2; }
 message RealtimeToken { string token = 1; int64 expires_at = 2; string channel = 3; }

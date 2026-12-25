@@ -19,6 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	Survey_Export_FullMethodName    = "/saya.workflow.v1.Survey/Export"
+	Survey_Delete_FullMethodName    = "/saya.workflow.v1.Survey/Delete"
+	Survey_Erase_FullMethodName     = "/saya.workflow.v1.Survey/Erase"
 	Survey_Interview_FullMethodName = "/saya.workflow.v1.Survey/Interview"
 	Survey_Latest_FullMethodName    = "/saya.workflow.v1.Survey/Latest"
 	Survey_Current_FullMethodName   = "/saya.workflow.v1.Survey/Current"
@@ -30,6 +33,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type SurveyClient interface {
+	Export(ctx context.Context, in *Owner, opts ...grpc.CallOption) (*PersonalData, error)
+	Delete(ctx context.Context, in *OwnedID, opts ...grpc.CallOption) (*Empty, error)
+	Erase(ctx context.Context, in *Owner, opts ...grpc.CallOption) (*Empty, error)
 	Interview(ctx context.Context, in *InterviewRequest, opts ...grpc.CallOption) (*Questionnaire, error)
 	Latest(ctx context.Context, in *Owner, opts ...grpc.CallOption) (*Operation, error)
 	Current(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Questionnaire, error)
@@ -43,6 +49,36 @@ type surveyClient struct {
 
 func NewSurveyClient(cc grpc.ClientConnInterface) SurveyClient {
 	return &surveyClient{cc}
+}
+
+func (c *surveyClient) Export(ctx context.Context, in *Owner, opts ...grpc.CallOption) (*PersonalData, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PersonalData)
+	err := c.cc.Invoke(ctx, Survey_Export_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *surveyClient) Delete(ctx context.Context, in *OwnedID, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, Survey_Delete_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *surveyClient) Erase(ctx context.Context, in *Owner, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, Survey_Erase_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *surveyClient) Interview(ctx context.Context, in *InterviewRequest, opts ...grpc.CallOption) (*Questionnaire, error) {
@@ -99,6 +135,9 @@ func (c *surveyClient) Input(ctx context.Context, in *OwnedID, opts ...grpc.Call
 // All implementations must embed UnimplementedSurveyServer
 // for forward compatibility.
 type SurveyServer interface {
+	Export(context.Context, *Owner) (*PersonalData, error)
+	Delete(context.Context, *OwnedID) (*Empty, error)
+	Erase(context.Context, *Owner) (*Empty, error)
 	Interview(context.Context, *InterviewRequest) (*Questionnaire, error)
 	Latest(context.Context, *Owner) (*Operation, error)
 	Current(context.Context, *Empty) (*Questionnaire, error)
@@ -114,6 +153,15 @@ type SurveyServer interface {
 // pointer dereference when methods are called.
 type UnimplementedSurveyServer struct{}
 
+func (UnimplementedSurveyServer) Export(context.Context, *Owner) (*PersonalData, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Export not implemented")
+}
+func (UnimplementedSurveyServer) Delete(context.Context, *OwnedID) (*Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Delete not implemented")
+}
+func (UnimplementedSurveyServer) Erase(context.Context, *Owner) (*Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Erase not implemented")
+}
 func (UnimplementedSurveyServer) Interview(context.Context, *InterviewRequest) (*Questionnaire, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Interview not implemented")
 }
@@ -148,6 +196,60 @@ func RegisterSurveyServer(s grpc.ServiceRegistrar, srv SurveyServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&Survey_ServiceDesc, srv)
+}
+
+func _Survey_Export_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Owner)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SurveyServer).Export(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Survey_Export_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SurveyServer).Export(ctx, req.(*Owner))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Survey_Delete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OwnedID)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SurveyServer).Delete(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Survey_Delete_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SurveyServer).Delete(ctx, req.(*OwnedID))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Survey_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Owner)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SurveyServer).Erase(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Survey_Erase_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SurveyServer).Erase(ctx, req.(*Owner))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _Survey_Interview_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -248,6 +350,18 @@ var Survey_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*SurveyServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
+			MethodName: "Export",
+			Handler:    _Survey_Export_Handler,
+		},
+		{
+			MethodName: "Delete",
+			Handler:    _Survey_Delete_Handler,
+		},
+		{
+			MethodName: "Erase",
+			Handler:    _Survey_Erase_Handler,
+		},
+		{
 			MethodName: "Interview",
 			Handler:    _Survey_Interview_Handler,
 		},
@@ -273,6 +387,9 @@ var Survey_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
+	Assessment_Export_FullMethodName          = "/saya.workflow.v1.Assessment/Export"
+	Assessment_Delete_FullMethodName          = "/saya.workflow.v1.Assessment/Delete"
+	Assessment_Erase_FullMethodName           = "/saya.workflow.v1.Assessment/Erase"
 	Assessment_SetOutcome_FullMethodName      = "/saya.workflow.v1.Assessment/SetOutcome"
 	Assessment_BindPayoutCard_FullMethodName  = "/saya.workflow.v1.Assessment/BindPayoutCard"
 	Assessment_PayoutCallback_FullMethodName  = "/saya.workflow.v1.Assessment/PayoutCallback"
@@ -292,6 +409,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type AssessmentClient interface {
+	Export(ctx context.Context, in *Owner, opts ...grpc.CallOption) (*PersonalData, error)
+	Delete(ctx context.Context, in *OwnedID, opts ...grpc.CallOption) (*Empty, error)
+	Erase(ctx context.Context, in *EraseRequest, opts ...grpc.CallOption) (*Empty, error)
 	SetOutcome(ctx context.Context, in *OutcomeRequest, opts ...grpc.CallOption) (*Empty, error)
 	BindPayoutCard(ctx context.Context, in *OwnedID, opts ...grpc.CallOption) (*CheckoutReply, error)
 	PayoutCallback(ctx context.Context, in *CardNotification, opts ...grpc.CallOption) (*Empty, error)
@@ -313,6 +433,36 @@ type assessmentClient struct {
 
 func NewAssessmentClient(cc grpc.ClientConnInterface) AssessmentClient {
 	return &assessmentClient{cc}
+}
+
+func (c *assessmentClient) Export(ctx context.Context, in *Owner, opts ...grpc.CallOption) (*PersonalData, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PersonalData)
+	err := c.cc.Invoke(ctx, Assessment_Export_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *assessmentClient) Delete(ctx context.Context, in *OwnedID, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, Assessment_Delete_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *assessmentClient) Erase(ctx context.Context, in *EraseRequest, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, Assessment_Erase_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *assessmentClient) SetOutcome(ctx context.Context, in *OutcomeRequest, opts ...grpc.CallOption) (*Empty, error) {
@@ -449,6 +599,9 @@ func (c *assessmentClient) Complete(ctx context.Context, in *Completion, opts ..
 // All implementations must embed UnimplementedAssessmentServer
 // for forward compatibility.
 type AssessmentServer interface {
+	Export(context.Context, *Owner) (*PersonalData, error)
+	Delete(context.Context, *OwnedID) (*Empty, error)
+	Erase(context.Context, *EraseRequest) (*Empty, error)
 	SetOutcome(context.Context, *OutcomeRequest) (*Empty, error)
 	BindPayoutCard(context.Context, *OwnedID) (*CheckoutReply, error)
 	PayoutCallback(context.Context, *CardNotification) (*Empty, error)
@@ -472,6 +625,15 @@ type AssessmentServer interface {
 // pointer dereference when methods are called.
 type UnimplementedAssessmentServer struct{}
 
+func (UnimplementedAssessmentServer) Export(context.Context, *Owner) (*PersonalData, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Export not implemented")
+}
+func (UnimplementedAssessmentServer) Delete(context.Context, *OwnedID) (*Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Delete not implemented")
+}
+func (UnimplementedAssessmentServer) Erase(context.Context, *EraseRequest) (*Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Erase not implemented")
+}
 func (UnimplementedAssessmentServer) SetOutcome(context.Context, *OutcomeRequest) (*Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SetOutcome not implemented")
 }
@@ -530,6 +692,60 @@ func RegisterAssessmentServer(s grpc.ServiceRegistrar, srv AssessmentServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&Assessment_ServiceDesc, srv)
+}
+
+func _Assessment_Export_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Owner)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AssessmentServer).Export(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Assessment_Export_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AssessmentServer).Export(ctx, req.(*Owner))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Assessment_Delete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OwnedID)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AssessmentServer).Delete(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Assessment_Delete_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AssessmentServer).Delete(ctx, req.(*OwnedID))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Assessment_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EraseRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AssessmentServer).Erase(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Assessment_Erase_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AssessmentServer).Erase(ctx, req.(*EraseRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _Assessment_SetOutcome_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -773,6 +989,18 @@ var Assessment_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "saya.workflow.v1.Assessment",
 	HandlerType: (*AssessmentServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Export",
+			Handler:    _Assessment_Export_Handler,
+		},
+		{
+			MethodName: "Delete",
+			Handler:    _Assessment_Delete_Handler,
+		},
+		{
+			MethodName: "Erase",
+			Handler:    _Assessment_Erase_Handler,
+		},
 		{
 			MethodName: "SetOutcome",
 			Handler:    _Assessment_SetOutcome_Handler,

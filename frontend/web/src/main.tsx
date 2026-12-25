@@ -5,6 +5,7 @@ import { DirectoryReview } from "./directory";
 import { History } from "./history";
 import { Appeals } from "./appeals";
 import { QuickExit } from "./safety";
+import { DataPage } from "./data";
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -55,9 +56,11 @@ function message(error: unknown, code = false) {
 
 function AuthForm({
   register,
+  deleted,
   onSession,
 }: {
   register: boolean;
+  deleted: boolean;
   onSession: (user: Profile) => void;
 }) {
   const location = useLocation();
@@ -137,6 +140,9 @@ function AuthForm({
             ? "Создайте свой личный кабинет Saya."
             : "Войдите в свой личный кабинет Saya."}
       </p>
+      {deleted && !challenge && (
+        <p role="status">Аккаунт удалён. Опросы и результаты стираются.</p>
+      )}
       <form onSubmit={submit} key={challenge || "credentials"}>
         {challenge ? (
           <label>
@@ -268,7 +274,7 @@ function App() {
   const from = location.state?.from;
   const destination =
     typeof from === "string" &&
-    /^\/(home|profile|survey|history|assessment\/[a-zA-Z0-9-]+|support\/[a-z]+|appeals\/(mine|review)|catalogue\/review)$/.test(
+    /^\/(home|profile|data|survey|history|assessment\/[a-zA-Z0-9-]+|support\/[a-z]+|appeals\/(mine|review)|catalogue\/review)$/.test(
       from,
     )
       ? from
@@ -278,6 +284,7 @@ function App() {
   const [failed, setFailed] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [leaving, setLeaving] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   async function restore() {
     setLoading(true);
     setFailed(false);
@@ -370,6 +377,22 @@ function App() {
                 )
               }
             />
+            <Route
+              path="/data"
+              element={
+                user ? (
+                  <DataPage
+                    onDeleted={() => {
+                      setDeleted(true);
+                      setUser(null);
+                      navigate("/login", { replace: true });
+                    }}
+                  />
+                ) : (
+                  signIn
+                )
+              }
+            />
             <Route path="/home" element={user ? <Home /> : signIn} />
             <Route path="/history" element={user ? <History /> : signIn} />
             <Route
@@ -392,7 +415,11 @@ function App() {
                     <AuthForm
                       key={path}
                       register={path === "register"}
-                      onSession={setUser}
+                      deleted={deleted}
+                      onSession={(user) => {
+                        setDeleted(false);
+                        setUser(user);
+                      }}
                     />
                   )
                 }
@@ -423,6 +450,9 @@ function App() {
                     <ProfileUpdates owner={user.id} />
                     <p>
                       <Link to="/appeals/mine">Моя анкета</Link>
+                    </p>
+                    <p>
+                      <Link to="/data">Мои данные</Link>
                     </p>
                     {user.role === "ADMIN" && (
                       <>

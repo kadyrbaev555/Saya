@@ -10,6 +10,9 @@ type Repository interface {
 	Latest(context.Context, string) (string, error)
 	Save(context.Context, domain.Submission) (string, error)
 	Input(context.Context, string, string) (domain.Submission, error)
+	Export(context.Context, string) ([]domain.Saved, error)
+	Delete(context.Context, string, string) error
+	Erase(context.Context, string) error
 }
 type Service struct{ Repo Repository }
 

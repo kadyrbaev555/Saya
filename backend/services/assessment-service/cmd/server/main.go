@@ -9,9 +9,11 @@ import (
 	"saya/assessment-service/internal/adapters"
 	"saya/assessment-service/internal/application"
 	"saya/assessment-service/internal/bootstrap"
+	"saya/assessment-service/internal/domain"
 	pb "saya/contracts/workflow/v1"
 	"saya/messaging"
 	"saya/platform"
+	"time"
 )
 
 func main() {
@@ -53,6 +55,7 @@ func run() error {
 	})
 	platform.Loop(ctx, repo.AnnounceDue)
 	platform.Loop(ctx, service.Recover)
+	platform.Every(ctx, time.Hour, func(c context.Context) error { return repo.Purge(c, domain.Retention) })
 	var push *adapters.FCM
 	if cfg.FCMCredentials != "" {
 		push, e = adapters.NewFCM(ctx, cfg.FCMCredentials)

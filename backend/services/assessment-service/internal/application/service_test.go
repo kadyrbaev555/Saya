@@ -28,7 +28,52 @@ func (r *repositoryStub) Create(context.Context, string, string, domain.Signal) 
 	return nil
 }
 
+func (r *repositoryStub) Delete(context.Context, string, string) error {
+	r.stored = false
+	return nil
+}
+
 type sourceStub struct{ err error }
+
+func (sourceStub) Delete(context.Context, string, string) error { return nil }
+func (sourceStub) Erase(context.Context, string) error          { return errors.New("injected failure") }
+
+// deletedMeanwhile loses the survey after the first read.
+type deletedMeanwhile struct {
+	sourceStub
+	reads int
+}
+
+func (s *deletedMeanwhile) Fetch(context.Context, string, string) (domain.Signal, error) {
+	s.reads++
+	if s.reads > 1 {
+		return domain.Signal{}, domain.ErrNotFound
+	}
+	return domain.Signal{SourceVersion: 2}, nil
+}
+
+func TestDeletedSurveyLeavesNoResult(t *testing.T) {
+	ctx := context.Background()
+	repo := &repositoryStub{}
+	if e := (Service{Repo: repo, Source: &deletedMeanwhile{}}).Start(ctx, "id", "user"); e != nil || repo.stored {
+		t.Fatal("job restored a deleted survey", e)
+	}
+	if _, e := (Service{Repo: repo, Source: &deletedMeanwhile{}}).Get(ctx, "id", "user"); e != domain.ErrNotFound || repo.stored {
+		t.Fatal("reading restored a deleted survey", e)
+	}
+	repo.stored = true
+	if e := (Service{Repo: repo, Source: sourceStub{err: domain.ErrNotFound}}).Start(ctx, "id", "user"); e != nil || repo.stored {
+		t.Fatal("repeated job kept the result", e)
+	}
+	repo.stored = true
+	if e := (Service{Repo: repo, Source: sourceStub{err: errors.New("injected failure")}}).Start(ctx, "id", "user"); e == nil || !repo.stored {
+		t.Fatal("an outage must not delete results", e)
+	}
+	// repositoryStub has no Erase: reaching it would panic.
+	if e := (Service{Repo: repo, Source: sourceStub{}}).Erase(ctx, "user", true); e == nil {
+		t.Fatal("results erased before surveys")
+	}
+}
 
 func (s sourceStub) Fetch(context.Context, string, string) (domain.Signal, error) {
 	return domain.Signal{SourceVersion: 2, ImmediateThreat: true}, s.err

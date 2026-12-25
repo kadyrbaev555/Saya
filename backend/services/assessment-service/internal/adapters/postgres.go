@@ -199,15 +199,21 @@ func finish(ctx context.Context, tx *sqlx.Tx, id, user, state string, signal dom
 		return e
 	}
 	if state == "completed" && signal.SelfAssessed() {
-		if _, e := tx.ExecContext(ctx, `INSERT INTO weekly_reminders(user_id,assessment_id,due_at)
-    SELECT user_id,id,completed_at+make_interval(secs=>$2) FROM assessments WHERE id=$1
-    ON CONFLICT(user_id) DO UPDATE SET assessment_id=excluded.assessment_id,due_at=excluded.due_at,announced=false
-    WHERE (SELECT (n.completed_at,n.id)>(p.completed_at,p.id) FROM assessments n,assessments p
-    WHERE n.id=excluded.assessment_id AND p.id=weekly_reminders.assessment_id)`, id, built.FollowUp().Seconds()); e != nil {
+		if e := schedule(ctx, tx, id, built.FollowUp()); e != nil {
 			return e
 		}
 	}
 	return notify(ctx, tx, id, user, state)
+}
+
+// schedule sets the next questionnaire unless a later result already did.
+func schedule(ctx context.Context, tx *sqlx.Tx, id string, after time.Duration) error {
+	_, e := tx.ExecContext(ctx, `INSERT INTO weekly_reminders(user_id,assessment_id,due_at)
+    SELECT user_id,id,completed_at+make_interval(secs=>$2) FROM assessments WHERE id=$1
+    ON CONFLICT(user_id) DO UPDATE SET assessment_id=excluded.assessment_id,due_at=excluded.due_at,announced=false
+    WHERE (SELECT (n.completed_at,n.id)>(p.completed_at,p.id) FROM assessments n,assessments p
+    WHERE n.id=excluded.assessment_id AND p.id=weekly_reminders.assessment_id)`, id, after.Seconds())
+	return e
 }
 
 // extend adds external recommendations and keeps the original completion time.

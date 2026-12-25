@@ -13,7 +13,6 @@ require (
 
 require (
 	github.com/joho/godotenv v1.5.1 // indirect
-	github.com/lib/pq v1.10.9 // indirect
 	github.com/rabbitmq/amqp091-go v1.10.0 // indirect
 	golang.org/x/net v0.42.0 // indirect
 	golang.org/x/sys v0.34.0 // indirect
@@ -28,6 +27,9 @@ replace saya/messaging => ../../packages/messaging
 
 replace saya/platform => ../../packages/platform
 
-require saya/config v0.0.0
+require (
+	github.com/lib/pq v1.10.9
+	saya/config v0.0.0
+)
 
 replace saya/config => ../../packages/config
