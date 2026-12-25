@@ -26,3 +26,35 @@ func TestInterviewValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestInterviewVersion3(t *testing.T) {
+	valid := func() Submission {
+		return Submission{QuestionnaireID: "saya-week", Version: 3, Consent: true, Ratings: map[string]int32{"housing": 1}, Urgency: map[string]string{"housing": "week"}, Support: map[string]bool{"housing": false}, Priority: "housing"}
+	}
+	if !valid().ValidInterview() {
+		t.Fatal("complete interview rejected")
+	}
+	if !(Submission{QuestionnaireID: "saya-week", Version: 3, Consent: true, Urgency: map[string]string{"daily": "today"}}).ValidInterview() {
+		t.Fatal("a deadline alone must be accepted")
+	}
+	for name, change := range map[string]func(*Submission){
+		"old version":      func(s *Submission) { s.Version = 2 },
+		"unknown version":  func(s *Submission) { s.Version = 4 },
+		"urgency value":    func(s *Submission) { s.Urgency["housing"] = "never" },
+		"urgency topic":    func(s *Submission) { s.Urgency["priority"] = "week" },
+		"support topic":    func(s *Submission) { s.Support["priority"] = true },
+		"priority topic":   func(s *Submission) { s.Priority = "priority" },
+		"unknown priority": func(s *Submission) { s.Priority = "money" },
+	} {
+		s := valid()
+		change(&s)
+		if s.ValidInterview() {
+			t.Fatal("accepted invalid interview:", name)
+		}
+	}
+	for _, topic := range Topics {
+		if want := 5; topic.ID != "priority" && len(Scales[topic.ID]) != want {
+			t.Fatal("incomplete scale", topic.ID)
+		}
+	}
+}

@@ -10,23 +10,26 @@ type SourceKind string
 const SourceSurvey SourceKind = "survey"
 
 type Signal struct {
-	Ratings              map[string]int32 `json:"ratings,omitempty"`
-	Summary              string           `json:"summary,omitempty"`
-	Needs                []string         `json:"needs,omitempty"`
-	Type                 SourceKind       `json:"type"`
-	SourceVersion        int32            `json:"source_version"`
-	ImmediateThreat      bool             `json:"immediate_threat"`
-	UnsafeAtHome         *bool            `json:"unsafe_at_home,omitempty"`
-	InformationRequested bool             `json:"information_requested"`
-	ExternalConsent      bool             `json:"external_consent"`
+	Ratings              map[string]int32   `json:"ratings,omitempty"`
+	Summary              string             `json:"summary,omitempty"`
+	Needs                []string           `json:"needs,omitempty"`
+	Urgency              map[string]Urgency `json:"urgency,omitempty"`
+	Support              map[string]bool    `json:"support,omitempty"`
+	Priority             string             `json:"priority,omitempty"`
+	Type                 SourceKind         `json:"type"`
+	SourceVersion        int32              `json:"source_version"`
+	ImmediateThreat      bool               `json:"immediate_threat"`
+	UnsafeAtHome         *bool              `json:"unsafe_at_home,omitempty"`
+	InformationRequested bool               `json:"information_requested"`
+	ExternalConsent      bool               `json:"external_consent"`
 }
 
 // SelfAssessed reports whether the result is defined by the user's confirmed
 // ratings alone. External recommendations may only extend such a result.
-func (s Signal) SelfAssessed() bool { return s.SourceVersion == 2 }
+func (s Signal) SelfAssessed() bool { return s.SourceVersion == 2 || s.SourceVersion == 3 }
 
 func (s Signal) answers() Answers {
-	return Answers{Ratings: s.Ratings, Needs: s.Needs, ImmediateThreat: s.ImmediateThreat, UnsafeAtHome: s.UnsafeAtHome}
+	return Answers{Ratings: s.Ratings, Needs: s.Needs, ImmediateThreat: s.ImmediateThreat, UnsafeAtHome: s.UnsafeAtHome, Urgency: s.Urgency, Support: s.Support, Priority: s.Priority}
 }
 
 type Result struct {
@@ -71,12 +74,13 @@ func Validate(codes []string) error {
 }
 func Build(id, status string, input Signal, codes []string, provider string) Result {
 	r := Result{ID: id, Status: status, ImmediateThreat: input.ImmediateThreat, Disclaimer: Disclaimer, Provider: provider, Recommendations: []string{}}
-	if input.SourceVersion == 2 {
-		r.Version = 2
+	if input.SelfAssessed() {
+		r.Version = input.SourceVersion
 		r.Disclaimer = weeklyDisclaimer
 		r.Summary = input.Summary
 		r.Ratings = input.Ratings
-		if len(input.Ratings) == 5 {
+		// Version 3 reports a level per need instead of one average.
+		if input.SourceVersion == 2 && len(input.Ratings) == 5 {
 			var sum int32
 			for _, v := range input.Ratings {
 				sum += v

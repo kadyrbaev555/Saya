@@ -25,7 +25,11 @@ func (s Source) Fetch(c context.Context, id, user string) (domain.Signal, error)
 	if answer, ok := v.Answers["unsafe_at_home"]; ok {
 		unsafe = &answer
 	}
-	return domain.Signal{Ratings: v.Ratings, Summary: v.Summary, Needs: v.Needs, Type: "survey", SourceVersion: v.Version, ImmediateThreat: v.Answers["immediate_threat"], UnsafeAtHome: unsafe, InformationRequested: v.Answers["information_requested"], ExternalConsent: v.ExternalLlmConsent}, nil
+	urgency := map[string]domain.Urgency{}
+	for topic, value := range v.Urgency {
+		urgency[topic] = domain.Urgency(value)
+	}
+	return domain.Signal{Ratings: v.Ratings, Summary: v.Summary, Needs: v.Needs, Urgency: urgency, Support: v.Support, Priority: v.Priority, Type: "survey", SourceVersion: v.Version, ImmediateThreat: v.Answers["immediate_threat"], UnsafeAtHome: unsafe, InformationRequested: v.Answers["information_requested"], ExternalConsent: v.ExternalLlmConsent}, nil
 }
 
 type Server struct {
@@ -44,7 +48,15 @@ func (s Server) Get(c context.Context, v *pb.OwnedID) (*pb.Result, error) {
 		}
 		return nil, status.Error(codes.Internal, "assessment unavailable")
 	}
-	return &pb.Result{Version: r.Version, Ratings: r.Ratings, Percentage: r.Percentage, Summary: r.Summary, Directions: r.Directions, Id: r.ID, Status: r.Status, ImmediateThreatReported: r.ImmediateThreat, Recommendations: r.Recommendations, Disclaimer: r.Disclaimer, Provider: r.Provider}, nil
+	return &pb.Result{Version: r.Version, Ratings: r.Ratings, Percentage: r.Percentage, Summary: r.Summary, Directions: r.Directions, Needs: needLevels(r), Id: r.ID, Status: r.Status, ImmediateThreatReported: r.ImmediateThreat, Recommendations: r.Recommendations, Disclaimer: r.Disclaimer, Provider: r.Provider}, nil
+}
+func needLevels(r domain.Result) []*pb.NeedLevel {
+	var out []*pb.NeedLevel
+	for _, n := range r.Needs {
+		x := r.Explain(n)
+		out = append(out, &pb.NeedLevel{Topic: n.Topic, Level: string(n.Level), Reasons: x.Reasons, FirstStep: x.FirstStep, Direction: x.Direction})
+	}
+	return out
 }
 func (s Server) Input(c context.Context, v *pb.OwnedID) (*pb.Submission, error) {
 	r, e := s.Service.Repo.Input(c, v.Id, v.UserId)
@@ -78,7 +90,7 @@ func (s Server) History(ctx context.Context, in *pb.HistoryRequest) (*pb.WeeklyH
 	}
 	out := &pb.WeeklyHistory{NextDue: h.NextDue, ReminderDue: h.Due, NextCursor: h.NextCursor, PushAvailable: s.PushAvailable}
 	for _, v := range h.Entries {
-		out.Entries = append(out.Entries, &pb.WeeklyEntry{Id: v.ID, CompletedAt: v.CompletedAt, Version: v.Result.Version, Percentage: v.Result.Percentage, Ratings: v.Result.Ratings, Directions: v.Result.Directions})
+		out.Entries = append(out.Entries, &pb.WeeklyEntry{Id: v.ID, CompletedAt: v.CompletedAt, Version: v.Result.Version, Percentage: v.Result.Percentage, Ratings: v.Result.Ratings, Directions: v.Result.Directions, Needs: needLevels(v.Result)})
 	}
 	return out, nil
 }

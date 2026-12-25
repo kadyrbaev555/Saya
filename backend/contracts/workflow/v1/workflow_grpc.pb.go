@@ -30,7 +30,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type SurveyClient interface {
-	Interview(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Questionnaire, error)
+	Interview(ctx context.Context, in *InterviewRequest, opts ...grpc.CallOption) (*Questionnaire, error)
 	Latest(ctx context.Context, in *Owner, opts ...grpc.CallOption) (*Operation, error)
 	Current(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Questionnaire, error)
 	Submit(ctx context.Context, in *Submission, opts ...grpc.CallOption) (*Operation, error)
@@ -45,7 +45,7 @@ func NewSurveyClient(cc grpc.ClientConnInterface) SurveyClient {
 	return &surveyClient{cc}
 }
 
-func (c *surveyClient) Interview(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Questionnaire, error) {
+func (c *surveyClient) Interview(ctx context.Context, in *InterviewRequest, opts ...grpc.CallOption) (*Questionnaire, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Questionnaire)
 	err := c.cc.Invoke(ctx, Survey_Interview_FullMethodName, in, out, cOpts...)
@@ -99,7 +99,7 @@ func (c *surveyClient) Input(ctx context.Context, in *OwnedID, opts ...grpc.Call
 // All implementations must embed UnimplementedSurveyServer
 // for forward compatibility.
 type SurveyServer interface {
-	Interview(context.Context, *Empty) (*Questionnaire, error)
+	Interview(context.Context, *InterviewRequest) (*Questionnaire, error)
 	Latest(context.Context, *Owner) (*Operation, error)
 	Current(context.Context, *Empty) (*Questionnaire, error)
 	Submit(context.Context, *Submission) (*Operation, error)
@@ -114,7 +114,7 @@ type SurveyServer interface {
 // pointer dereference when methods are called.
 type UnimplementedSurveyServer struct{}
 
-func (UnimplementedSurveyServer) Interview(context.Context, *Empty) (*Questionnaire, error) {
+func (UnimplementedSurveyServer) Interview(context.Context, *InterviewRequest) (*Questionnaire, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Interview not implemented")
 }
 func (UnimplementedSurveyServer) Latest(context.Context, *Owner) (*Operation, error) {
@@ -151,7 +151,7 @@ func RegisterSurveyServer(s grpc.ServiceRegistrar, srv SurveyServer) {
 }
 
 func _Survey_Interview_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Empty)
+	in := new(InterviewRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -163,7 +163,7 @@ func _Survey_Interview_Handler(srv interface{}, ctx context.Context, dec func(in
 		FullMethod: Survey_Interview_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SurveyServer).Interview(ctx, req.(*Empty))
+		return srv.(SurveyServer).Interview(ctx, req.(*InterviewRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }

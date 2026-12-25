@@ -49,18 +49,20 @@ func TestConsentAndBoundedRetry(t *testing.T) {
 }
 
 func TestInterviewLocalCompletion(t *testing.T) {
-	for _, consent := range []bool{false, true} {
-		p := &failingProvider{}
-		a := &assessmentStub{version: 2, consent: consent}
-		if err := (Service{Assessment: a, Provider: p}).Process(context.Background(), "id", "user"); err != nil {
-			t.Fatal(err)
-		}
-		want := 0
-		if consent {
-			want = 3
-		}
-		if p.calls != want || a.failed || a.provider != "self-report" || a.completed != 1 {
-			t.Fatal("incorrect consent/fallback behaviour")
+	for _, version := range []int32{2, 3} {
+		for _, consent := range []bool{false, true} {
+			p := &failingProvider{}
+			a := &assessmentStub{version: version, consent: consent}
+			if err := (Service{Assessment: a, Provider: p}).Process(context.Background(), "id", "user"); err != nil {
+				t.Fatal(err)
+			}
+			want := 0
+			if consent {
+				want = 3
+			}
+			if p.calls != want || a.failed || a.provider != "self-report" || a.completed != 1 {
+				t.Fatal("incorrect consent/fallback behaviour")
+			}
 		}
 	}
 }
