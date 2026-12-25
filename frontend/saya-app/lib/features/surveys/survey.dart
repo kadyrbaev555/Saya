@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../auth/session.dart';
 import '../support/support.dart';
+import 'signals.dart';
 
 final surveyProvider = FutureProvider(
   (ref) => ref.read(apiProvider).request('/surveys/interview?version=3'),
@@ -163,14 +164,42 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
     }
   }
 
+  Map<String, String> get answers => {
+    for (final e in responses.entries)
+      if (e.value.trim().isNotEmpty) e.key: e.value.trim(),
+  };
+
+  // A suggestion disappears once the answers already say the same or more.
+  bool marked(Map signal) {
+    final topic = signal['topic'] as String;
+    if (signal['kind'] == 'danger') return atRisk;
+    if (signal['kind'] == 'difficulty') return detailed(topic);
+    final current = detailed(topic) ? urgency[topic] : null;
+    return current == 'today' || (signal['kind'] == 'week' && current == 'week');
+  }
+
+  void accept(Map signal, List questions) {
+    final topic = signal['topic'] as String;
+    if (marked(signal)) return;
+    setState(() {
+      switch (signal['kind']) {
+        case 'danger':
+          safety = 'unsafe';
+        case 'difficulty':
+          // How hard it is remains the person's own answer.
+          step = questions.indexWhere((q) => q['id'] == topic) + 1;
+        default:
+          if (!detailed(topic)) worsening.add(topic);
+          urgency[topic] = signal['kind'] == 'week' ? 'week' : 'today';
+      }
+    });
+  }
+
   Future<void> submit(Map<String, dynamic> survey) async {
     final body = <String, dynamic>{
       'questionnaire_id': survey['id'],
       'version': survey['version'],
-      'responses': {
-        for (final e in responses.entries)
-          if (e.value.trim().isNotEmpty) e.key: e.value.trim(),
-      },
+      'responses': answers,
       'ratings': ratings,
       'urgency': details(urgency),
       'support': details(support),
@@ -229,6 +258,8 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                     child: const Text('Загрузить вопросы повторно'),
                   ),
               data: (data) {
+                final assistant =
+                    ref.watch(assistantProvider).asData?.value ?? const {};
                 final qs = data['questions'] as List;
                 // Safety comes first, then the questionnaire, then the review.
                 final reviewing = step > qs.length;
@@ -299,25 +330,26 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                         child: const Text('Пропустить вопрос'),
                       ),
                     ] else if (!reviewing) ...[
-                      SwitchListTile(
-                        title: const Text('Подбирать вопросы с Gemini'),
-                        subtitle: const Text(
-                          'Разрешаю передавать Gemini тему и мои оценки для подбора следующего вопроса.',
+                      if (assistant['focus'] == true)
+                        SwitchListTile(
+                          title: const Text('Подбирать вопросы с Gemini'),
+                          subtitle: const Text(
+                            'Разрешаю передавать Gemini тему и мои оценки для подбора следующего вопроса.',
+                          ),
+                          value: assisted,
+                          onChanged: (value) {
+                            setState(() {
+                              assisted = value;
+                              focusNotice = null;
+                              if (!value) {
+                                focusRequest++;
+                                choosing = false;
+                              }
+                            });
+                            if (value && (responses[id] ?? '').isEmpty)
+                              selectQuestion(id);
+                          },
                         ),
-                        value: assisted,
-                        onChanged: (value) {
-                          setState(() {
-                            assisted = value;
-                            focusNotice = null;
-                            if (!value) {
-                              focusRequest++;
-                              choosing = false;
-                            }
-                          });
-                          if (value && (responses[id] ?? '').isEmpty)
-                            selectQuestion(id);
-                        },
-                      ),
                       if (choosing) const LinearProgressIndicator(),
                       if (focusNotice != null) Text(focusNotice!),
 
@@ -451,6 +483,16 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                                   ? null
                                   : () => setState(() => step = e.$1 + 1),
                         ),
+                      if (assistant['signals'] == true && answers.isNotEmpty)
+                        TextCheck(
+                          request: {
+                            'responses': answers,
+                            'ratings': Map.of(ratings),
+                            'urgency': details(urgency),
+                          },
+                          marked: marked,
+                          onAccept: (s) => accept(s, qs),
+                        ),
                       const Text('Какая помощь сейчас нужна?'),
                       Wrap(
                         spacing: 6,
@@ -490,7 +532,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                       CheckboxListTile(
                         value: external,
                         title: const Text(
-                          'Разрешаю передать внешней модели оценки, выбранные направления и отметку экстренной помощи для дополнительных рекомендаций. Текст ответов и отметка о небезопасности дома остаются в SAYA.',
+                          'Разрешаю передать внешней модели оценки, выбранные направления и отметку экстренной помощи для дополнительных рекомендаций. Текст ответов и отметка о небезопасности дома по этому разрешению не передаются.',
                         ),
                         onChanged:
                             loading
