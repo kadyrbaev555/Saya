@@ -55,9 +55,12 @@ func Serve(ctx context.Context, register func(*grpc.Server)) error {
 	}
 	return e
 }
-func Loop(ctx context.Context, fn func(context.Context) error) {
+func Loop(ctx context.Context, fn func(context.Context) error) { Every(ctx, time.Second, fn) }
+
+// Every runs fn after each interval until ctx ends.
+func Every(ctx context.Context, interval time.Duration, fn func(context.Context) error) {
 	go func() {
-		ticker := time.NewTicker(time.Second)
+		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
 		for {
 			select {
@@ -68,7 +71,7 @@ func Loop(ctx context.Context, fn func(context.Context) error) {
 				e := fn(task)
 				cancel()
 				if e != nil {
-					slog.Warn("background delivery pending")
+					slog.Warn("background task failed")
 				}
 			}
 		}

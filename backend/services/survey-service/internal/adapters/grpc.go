@@ -56,8 +56,13 @@ func (s Server) Submit(ctx context.Context, v *pb.Submission) (*pb.Operation, er
 }
 func (s Server) Input(ctx context.Context, v *pb.OwnedID) (*pb.Submission, error) {
 	data, e := s.Service.Repo.Input(ctx, v.Id, v.UserId)
-	if e != nil {
+	// Assessment removes a result whose submission is gone, so only a missing
+	// submission may be reported as such.
+	if errors.Is(e, domain.ErrNotFound) {
 		return nil, status.Error(codes.NotFound, "submission unavailable")
+	}
+	if e != nil {
+		return nil, status.Error(codes.Internal, "lookup failed")
 	}
 	return &pb.Submission{UserId: data.UserID, QuestionnaireId: data.QuestionnaireID, Version: data.Version, QuestionFocus: data.QuestionFocus, Responses: data.Responses, Ratings: data.Ratings, Summary: data.Summary, Needs: data.Needs, Urgency: data.Urgency, Support: data.Support, Priority: data.Priority, Answers: data.Answers, Consent: data.Consent, ExternalLlmConsent: data.ExternalConsent, IdempotencyKey: data.IdempotencyKey}, nil
 }

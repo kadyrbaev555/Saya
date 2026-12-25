@@ -317,6 +317,103 @@ func (*Empty) Descriptor() ([]byte, []int) {
 	return file_auth_v1_auth_proto_rawDescGZIP(), []int{5}
 }
 
+type AccountDeletion struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccountDeletion) Reset() {
+	*x = AccountDeletion{}
+	mi := &file_auth_v1_auth_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccountDeletion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccountDeletion) ProtoMessage() {}
+
+func (x *AccountDeletion) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccountDeletion.ProtoReflect.Descriptor instead.
+func (*AccountDeletion) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *AccountDeletion) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *AccountDeletion) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+// A JSON document for the owner of the data.
+type PersonalData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Json          []byte                 `protobuf:"bytes,1,opt,name=json,proto3" json:"json,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PersonalData) Reset() {
+	*x = PersonalData{}
+	mi := &file_auth_v1_auth_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PersonalData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PersonalData) ProtoMessage() {}
+
+func (x *PersonalData) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_v1_auth_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PersonalData.ProtoReflect.Descriptor instead.
+func (*PersonalData) Descriptor() ([]byte, []int) {
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *PersonalData) GetJson() []byte {
+	if x != nil {
+		return x.Json
+	}
+	return nil
+}
+
 type RealtimeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -327,7 +424,7 @@ type RealtimeRequest struct {
 
 func (x *RealtimeRequest) Reset() {
 	*x = RealtimeRequest{}
-	mi := &file_auth_v1_auth_proto_msgTypes[6]
+	mi := &file_auth_v1_auth_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -339,7 +436,7 @@ func (x *RealtimeRequest) String() string {
 func (*RealtimeRequest) ProtoMessage() {}
 
 func (x *RealtimeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_v1_auth_proto_msgTypes[6]
+	mi := &file_auth_v1_auth_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -352,7 +449,7 @@ func (x *RealtimeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RealtimeRequest.ProtoReflect.Descriptor instead.
 func (*RealtimeRequest) Descriptor() ([]byte, []int) {
-	return file_auth_v1_auth_proto_rawDescGZIP(), []int{6}
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RealtimeRequest) GetUserId() string {
@@ -380,7 +477,7 @@ type RealtimeToken struct {
 
 func (x *RealtimeToken) Reset() {
 	*x = RealtimeToken{}
-	mi := &file_auth_v1_auth_proto_msgTypes[7]
+	mi := &file_auth_v1_auth_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -392,7 +489,7 @@ func (x *RealtimeToken) String() string {
 func (*RealtimeToken) ProtoMessage() {}
 
 func (x *RealtimeToken) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_v1_auth_proto_msgTypes[7]
+	mi := &file_auth_v1_auth_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -405,7 +502,7 @@ func (x *RealtimeToken) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RealtimeToken.ProtoReflect.Descriptor instead.
 func (*RealtimeToken) Descriptor() ([]byte, []int) {
-	return file_auth_v1_auth_proto_rawDescGZIP(), []int{7}
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RealtimeToken) GetToken() string {
@@ -441,7 +538,7 @@ type RegistrationInput struct {
 
 func (x *RegistrationInput) Reset() {
 	*x = RegistrationInput{}
-	mi := &file_auth_v1_auth_proto_msgTypes[8]
+	mi := &file_auth_v1_auth_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -453,7 +550,7 @@ func (x *RegistrationInput) String() string {
 func (*RegistrationInput) ProtoMessage() {}
 
 func (x *RegistrationInput) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_v1_auth_proto_msgTypes[8]
+	mi := &file_auth_v1_auth_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -466,7 +563,7 @@ func (x *RegistrationInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegistrationInput.ProtoReflect.Descriptor instead.
 func (*RegistrationInput) Descriptor() ([]byte, []int) {
-	return file_auth_v1_auth_proto_rawDescGZIP(), []int{8}
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *RegistrationInput) GetFullName() string {
@@ -506,7 +603,7 @@ type RegistrationChallenge struct {
 
 func (x *RegistrationChallenge) Reset() {
 	*x = RegistrationChallenge{}
-	mi := &file_auth_v1_auth_proto_msgTypes[9]
+	mi := &file_auth_v1_auth_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -518,7 +615,7 @@ func (x *RegistrationChallenge) String() string {
 func (*RegistrationChallenge) ProtoMessage() {}
 
 func (x *RegistrationChallenge) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_v1_auth_proto_msgTypes[9]
+	mi := &file_auth_v1_auth_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -531,7 +628,7 @@ func (x *RegistrationChallenge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegistrationChallenge.ProtoReflect.Descriptor instead.
 func (*RegistrationChallenge) Descriptor() ([]byte, []int) {
-	return file_auth_v1_auth_proto_rawDescGZIP(), []int{9}
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *RegistrationChallenge) GetId() string {
@@ -551,7 +648,7 @@ type RegistrationCode struct {
 
 func (x *RegistrationCode) Reset() {
 	*x = RegistrationCode{}
-	mi := &file_auth_v1_auth_proto_msgTypes[10]
+	mi := &file_auth_v1_auth_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -563,7 +660,7 @@ func (x *RegistrationCode) String() string {
 func (*RegistrationCode) ProtoMessage() {}
 
 func (x *RegistrationCode) ProtoReflect() protoreflect.Message {
-	mi := &file_auth_v1_auth_proto_msgTypes[10]
+	mi := &file_auth_v1_auth_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -576,7 +673,7 @@ func (x *RegistrationCode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegistrationCode.ProtoReflect.Descriptor instead.
 func (*RegistrationCode) Descriptor() ([]byte, []int) {
-	return file_auth_v1_auth_proto_rawDescGZIP(), []int{10}
+	return file_auth_v1_auth_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *RegistrationCode) GetId() string {
@@ -613,7 +710,12 @@ const file_auth_v1_auth_proto_rawDesc = "" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
 	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12&\n" +
 	"\x04user\x18\x03 \x01(\v2\x12.saya.auth.v1.UserR\x04user\"\a\n" +
-	"\x05Empty\"D\n" +
+	"\x05Empty\"F\n" +
+	"\x0fAccountDeletion\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"\"\n" +
+	"\fPersonalData\x12\x12\n" +
+	"\x04json\x18\x01 \x01(\fR\x04json\"D\n" +
 	"\x0fRealtimeRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\"^\n" +
@@ -631,7 +733,7 @@ const file_auth_v1_auth_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"6\n" +
 	"\x10RegistrationCode\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\tR\x04code2\xe1\x03\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code2\xe4\x04\n" +
 	"\x04Auth\x12F\n" +
 	"\bRealtime\x12\x1d.saya.auth.v1.RealtimeRequest\x1a\x1b.saya.auth.v1.RealtimeToken\x12Y\n" +
 	"\x11StartRegistration\x12\x1f.saya.auth.v1.RegistrationInput\x1a#.saya.auth.v1.RegistrationChallenge\x12L\n" +
@@ -639,7 +741,9 @@ const file_auth_v1_auth_proto_rawDesc = "" +
 	"\x05Login\x12\x19.saya.auth.v1.Credentials\x1a\x15.saya.auth.v1.Session\x12>\n" +
 	"\aRefresh\x12\x1c.saya.auth.v1.RefreshRequest\x1a\x15.saya.auth.v1.Session\x12;\n" +
 	"\x06Logout\x12\x1c.saya.auth.v1.RefreshRequest\x1a\x13.saya.auth.v1.Empty\x120\n" +
-	"\x02Me\x12\x16.saya.auth.v1.Identity\x1a\x12.saya.auth.v1.UserB\x1fZ\x1dsaya/contracts/auth/v1;authv1b\x06proto3"
+	"\x02Me\x12\x16.saya.auth.v1.Identity\x1a\x12.saya.auth.v1.User\x12<\n" +
+	"\x06Export\x12\x16.saya.auth.v1.Identity\x1a\x1a.saya.auth.v1.PersonalData\x12C\n" +
+	"\rDeleteAccount\x12\x1d.saya.auth.v1.AccountDeletion\x1a\x13.saya.auth.v1.EmptyB\x1fZ\x1dsaya/contracts/auth/v1;authv1b\x06proto3"
 
 var (
 	file_auth_v1_auth_proto_rawDescOnce sync.Once
@@ -653,7 +757,7 @@ func file_auth_v1_auth_proto_rawDescGZIP() []byte {
 	return file_auth_v1_auth_proto_rawDescData
 }
 
-var file_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_auth_v1_auth_proto_goTypes = []any{
 	(*Credentials)(nil),           // 0: saya.auth.v1.Credentials
 	(*RefreshRequest)(nil),        // 1: saya.auth.v1.RefreshRequest
@@ -661,30 +765,36 @@ var file_auth_v1_auth_proto_goTypes = []any{
 	(*User)(nil),                  // 3: saya.auth.v1.User
 	(*Session)(nil),               // 4: saya.auth.v1.Session
 	(*Empty)(nil),                 // 5: saya.auth.v1.Empty
-	(*RealtimeRequest)(nil),       // 6: saya.auth.v1.RealtimeRequest
-	(*RealtimeToken)(nil),         // 7: saya.auth.v1.RealtimeToken
-	(*RegistrationInput)(nil),     // 8: saya.auth.v1.RegistrationInput
-	(*RegistrationChallenge)(nil), // 9: saya.auth.v1.RegistrationChallenge
-	(*RegistrationCode)(nil),      // 10: saya.auth.v1.RegistrationCode
+	(*AccountDeletion)(nil),       // 6: saya.auth.v1.AccountDeletion
+	(*PersonalData)(nil),          // 7: saya.auth.v1.PersonalData
+	(*RealtimeRequest)(nil),       // 8: saya.auth.v1.RealtimeRequest
+	(*RealtimeToken)(nil),         // 9: saya.auth.v1.RealtimeToken
+	(*RegistrationInput)(nil),     // 10: saya.auth.v1.RegistrationInput
+	(*RegistrationChallenge)(nil), // 11: saya.auth.v1.RegistrationChallenge
+	(*RegistrationCode)(nil),      // 12: saya.auth.v1.RegistrationCode
 }
 var file_auth_v1_auth_proto_depIdxs = []int32{
 	3,  // 0: saya.auth.v1.Session.user:type_name -> saya.auth.v1.User
-	6,  // 1: saya.auth.v1.Auth.Realtime:input_type -> saya.auth.v1.RealtimeRequest
-	8,  // 2: saya.auth.v1.Auth.StartRegistration:input_type -> saya.auth.v1.RegistrationInput
-	10, // 3: saya.auth.v1.Auth.ConfirmRegistration:input_type -> saya.auth.v1.RegistrationCode
+	8,  // 1: saya.auth.v1.Auth.Realtime:input_type -> saya.auth.v1.RealtimeRequest
+	10, // 2: saya.auth.v1.Auth.StartRegistration:input_type -> saya.auth.v1.RegistrationInput
+	12, // 3: saya.auth.v1.Auth.ConfirmRegistration:input_type -> saya.auth.v1.RegistrationCode
 	0,  // 4: saya.auth.v1.Auth.Login:input_type -> saya.auth.v1.Credentials
 	1,  // 5: saya.auth.v1.Auth.Refresh:input_type -> saya.auth.v1.RefreshRequest
 	1,  // 6: saya.auth.v1.Auth.Logout:input_type -> saya.auth.v1.RefreshRequest
 	2,  // 7: saya.auth.v1.Auth.Me:input_type -> saya.auth.v1.Identity
-	7,  // 8: saya.auth.v1.Auth.Realtime:output_type -> saya.auth.v1.RealtimeToken
-	9,  // 9: saya.auth.v1.Auth.StartRegistration:output_type -> saya.auth.v1.RegistrationChallenge
-	4,  // 10: saya.auth.v1.Auth.ConfirmRegistration:output_type -> saya.auth.v1.Session
-	4,  // 11: saya.auth.v1.Auth.Login:output_type -> saya.auth.v1.Session
-	4,  // 12: saya.auth.v1.Auth.Refresh:output_type -> saya.auth.v1.Session
-	5,  // 13: saya.auth.v1.Auth.Logout:output_type -> saya.auth.v1.Empty
-	3,  // 14: saya.auth.v1.Auth.Me:output_type -> saya.auth.v1.User
-	8,  // [8:15] is the sub-list for method output_type
-	1,  // [1:8] is the sub-list for method input_type
+	2,  // 8: saya.auth.v1.Auth.Export:input_type -> saya.auth.v1.Identity
+	6,  // 9: saya.auth.v1.Auth.DeleteAccount:input_type -> saya.auth.v1.AccountDeletion
+	9,  // 10: saya.auth.v1.Auth.Realtime:output_type -> saya.auth.v1.RealtimeToken
+	11, // 11: saya.auth.v1.Auth.StartRegistration:output_type -> saya.auth.v1.RegistrationChallenge
+	4,  // 12: saya.auth.v1.Auth.ConfirmRegistration:output_type -> saya.auth.v1.Session
+	4,  // 13: saya.auth.v1.Auth.Login:output_type -> saya.auth.v1.Session
+	4,  // 14: saya.auth.v1.Auth.Refresh:output_type -> saya.auth.v1.Session
+	5,  // 15: saya.auth.v1.Auth.Logout:output_type -> saya.auth.v1.Empty
+	3,  // 16: saya.auth.v1.Auth.Me:output_type -> saya.auth.v1.User
+	7,  // 17: saya.auth.v1.Auth.Export:output_type -> saya.auth.v1.PersonalData
+	5,  // 18: saya.auth.v1.Auth.DeleteAccount:output_type -> saya.auth.v1.Empty
+	10, // [10:19] is the sub-list for method output_type
+	1,  // [1:10] is the sub-list for method input_type
 	1,  // [1:1] is the sub-list for extension type_name
 	1,  // [1:1] is the sub-list for extension extendee
 	0,  // [0:1] is the sub-list for field type_name
@@ -701,7 +811,7 @@ func file_auth_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_v1_auth_proto_rawDesc), len(file_auth_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

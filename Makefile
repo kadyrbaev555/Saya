@@ -62,6 +62,10 @@ admin-bootstrap:
 assessment-integration:
 	$(COMPOSE) run --rm --no-deps migrate-assessment sh -c 'cd backend && TEST_ASSESSMENT_DATABASE_URL="$$DATABASE_URL" go test -v ./services/assessment-service/internal/adapters'
 
+.PHONY: survey-integration
+survey-integration:
+	$(COMPOSE) run --rm --no-deps migrate-survey sh -c 'cd backend && TEST_SURVEY_DATABASE_URL="$$DATABASE_URL" go test -v ./services/survey-service/internal/adapters'
+
 .PHONY: support-integration
 support-integration:
 	$(COMPOSE) run --rm --no-deps migrate-support sh -c 'cd backend && TEST_SUPPORT_DATABASE_URL="$$DATABASE_URL" go test -v ./services/support-service/internal/adapters'

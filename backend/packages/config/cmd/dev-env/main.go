@@ -56,6 +56,7 @@ func run() error {
 			"ARGON_ITERATIONS":        "${ARGON_ITERATIONS:-3}",
 			"ARGON_THREADS":           "${ARGON_THREADS:-2}",
 			"JWT_SEED":                "${JWT_SEED:?run make dev-init}",
+			"ASSESSMENT_ADDRESS":      "assessment:9000",
 		},
 		"api-gateway": {
 			"AUTH_ADDRESS":       "auth:9000",
