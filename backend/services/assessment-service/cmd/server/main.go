@@ -61,6 +61,7 @@ func run() error {
 		return repo.Notify(c, cfg.CentrifugoURL, cfg.CentrifugoAPIKey)
 	})
 	platform.Loop(ctx, repo.AnnounceDue)
+	platform.Loop(ctx, service.Recover)
 	var push *adapters.FCM
 	if cfg.FCMCredentials != "" {
 		push, e = adapters.NewFCM(ctx, cfg.FCMCredentials)
