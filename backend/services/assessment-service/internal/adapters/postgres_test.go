@@ -51,6 +51,13 @@ func TestAssessmentPersistence(t *testing.T) {
 	if _, err = db.Exec(strings.Split(string(appealMigration), "-- +goose Down")[0]); err != nil {
 		t.Fatal(err)
 	}
+	outcomeMigration, err := os.ReadFile("../../migrations/00004_outcomes.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec(strings.Split(string(outcomeMigration), "-- +goose Down")[0]); err != nil {
+		t.Fatal(err)
+	}
 	r := Repository{DB: db}
 	ctx := context.Background()
 	id, user := uuid.NewString(), uuid.NewString()
@@ -98,5 +105,6 @@ func TestAssessmentPersistence(t *testing.T) {
 	}
 	checkSelfAssessment(t, r)
 	checkWeeklyLifecycle(t, r, weekly, user, signal)
+	checkDynamics(t, r)
 	checkAppeals(t, r)
 }

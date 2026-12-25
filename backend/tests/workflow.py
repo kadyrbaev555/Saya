@@ -48,6 +48,15 @@ code,result=call('/assessments/'+operation['id'],token);assert code==200 and res
 first=result['needs'][0];assert (first['topic'],first['level'],first['direction'])==('housing','now','housing') and len(first['reasons'])==2 and first['first_step'],first
 code,history=call('/weekly/history',token);assert code==200 and history['entries'][0]['needs'][0]['topic']=='housing',history
 print('PASS interview version 3 is opt-in, grades each need and explains it; version 2 stays default')
+outcomes='/assessments/'+operation['id']+'/outcomes'
+assert call(outcomes,None,{'topic':'housing','outcome':'helped'})[0]==401
+assert call(outcomes,other,{'topic':'housing','outcome':'helped'})[0]==404
+for wrong in({'topic':'housing','outcome':'great'},{'topic':'safety','outcome':'helped'},{'topic':'daily','outcome':'helped'},{'topic':'housing'}):assert call(outcomes,token,wrong)[0]==400,wrong
+for outcome in('no_help',''):
+ assert call(outcomes,token,{'topic':'housing','outcome':outcome})[0]==204
+ code,result=call('/assessments/'+operation['id'],token);assert code==200 and result['needs'][0]['outcome']==outcome,result
+code,history=call('/weekly/history',token);assert history['next_due']-history['entries'][0]['completed_at']in(259200,259201),history
+print('PASS a new urgent need brings the next questionnaire closer and only its owner reports the outcome')
 signals='/surveys/interview/signals';text={'responses':{'housing':'Неделя обычная, но завтра суд.'}}
 assert call('/surveys/interview/assistant')[0]==401 and call(signals,None,dict(text,consent=True))[0]==401
 code,assistant=call('/surveys/interview/assistant',token);assert code==200 and set(assistant)=={'focus','signals'},assistant

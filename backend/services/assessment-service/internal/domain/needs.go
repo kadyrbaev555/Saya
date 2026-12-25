@@ -6,7 +6,8 @@ import "slices"
 // any rule so that results from different rules are never compared silently.
 //
 // 1: ratings, requests, safety and urgency. 2: the chosen priority leads its level.
-const RulesVersion = 2
+// 3: the change since the previous result.
+const RulesVersion = 3
 
 type Level string
 
@@ -31,6 +32,7 @@ type Need struct {
 	Topic   string   `json:"topic"`
 	Level   Level    `json:"level"`
 	Reasons []string `json:"reasons,omitempty"`
+	Trend   Trend    `json:"trend,omitempty"`
 }
 
 // Answers holds only what the person stated. Absent values mean no answer.
@@ -42,6 +44,7 @@ type Answers struct {
 	Urgency         map[string]Urgency `json:"urgency"`
 	Support         map[string]bool    `json:"support"`
 	Priority        string             `json:"priority"`
+	Previous        *Previous          `json:"previous"`
 }
 
 const topicSafety = "safety"
@@ -75,8 +78,8 @@ func (l Level) raise(to Level) Level {
 }
 
 // Evaluate grades every topic on its own, so a critical need is never averaged
-// away. The result is ordered by level, then by the chosen priority, request,
-// rating and precedence.
+// away. The result is ordered by level, then by the chosen priority, a
+// worse situation than before, request, rating and precedence.
 func Evaluate(a Answers) []Need {
 	needs := []Need{safetyNeed(a)}
 	requested := map[string]bool{}
@@ -85,6 +88,12 @@ func Evaluate(a Answers) []Need {
 	}
 	for _, t := range topics {
 		needs = append(needs, topicNeed(a, t.id, t.basic, requested[t.id]))
+	}
+	if a.Previous != nil {
+		levels := statedLevels(a)
+		for i, n := range needs {
+			needs[i] = n.compare(levels[n.Topic], *a.Previous)
+		}
 	}
 	slices.SortStableFunc(needs, func(x, y Need) int {
 		if d := x.Level.rank() - y.Level.rank(); d != 0 {
@@ -98,6 +107,12 @@ func Evaluate(a Answers) []Need {
 		}
 		if (x.Topic == a.Priority) != (y.Topic == a.Priority) {
 			if x.Topic == a.Priority {
+				return -1
+			}
+			return 1
+		}
+		if (x.Trend == TrendWorse) != (y.Trend == TrendWorse) {
+			if x.Trend == TrendWorse {
 				return -1
 			}
 			return 1

@@ -11,7 +11,7 @@ import (
 // History is scoped to the authenticated owner, including the page cursor.
 func (r Repository) History(ctx context.Context, user, before string) (domain.WeeklyHistory, error) {
 	var h domain.WeeklyHistory
-	rows, err := r.DB.QueryContext(ctx, `SELECT id,floor(extract(epoch from completed_at))::bigint,result
+	rows, err := r.DB.QueryContext(ctx, `SELECT id,floor(extract(epoch from completed_at))::bigint,result,`+outcomes+`
  FROM assessments a WHERE user_id=$1 AND completed_at IS NOT NULL AND
  (NULLIF($2,'') IS NULL OR (completed_at,id)<(SELECT completed_at,id FROM assessments WHERE id=NULLIF($2,'')::uuid AND user_id=$1))
  ORDER BY completed_at DESC,id DESC LIMIT 21`, user, before)
@@ -24,12 +24,16 @@ func (r Repository) History(ctx context.Context, user, before string) (domain.We
 			break
 		}
 		var v domain.WeeklyEntry
-		var data []byte
-		if err = rows.Scan(&v.ID, &v.CompletedAt, &data); err != nil {
+		var data, reported []byte
+		if err = rows.Scan(&v.ID, &v.CompletedAt, &data, &reported); err != nil {
 			rows.Close()
 			return h, err
 		}
 		if err = json.Unmarshal(data, &v.Result); err != nil {
+			rows.Close()
+			return h, err
+		}
+		if err = json.Unmarshal(reported, &v.Result.Outcomes); err != nil {
 			rows.Close()
 			return h, err
 		}

@@ -54,9 +54,21 @@ func needLevels(r domain.Result) []*pb.NeedLevel {
 	var out []*pb.NeedLevel
 	for _, n := range r.Needs {
 		x := r.Explain(n)
-		out = append(out, &pb.NeedLevel{Topic: n.Topic, Level: string(n.Level), Reasons: x.Reasons, FirstStep: x.FirstStep, Direction: x.Direction})
+		out = append(out, &pb.NeedLevel{Topic: n.Topic, Level: string(n.Level), Reasons: x.Reasons, FirstStep: x.FirstStep, Direction: x.Direction, Trend: string(n.Trend), Outcome: string(r.Outcomes[n.Topic])})
 	}
 	return out
+}
+func (s Server) SetOutcome(c context.Context, v *pb.OutcomeRequest) (*pb.Empty, error) {
+	switch e := s.Service.SetOutcome(c, v.Id, v.UserId, v.Topic, domain.Outcome(v.Outcome)); e {
+	case nil:
+		return &pb.Empty{}, nil
+	case domain.ErrNotFound:
+		return nil, status.Error(codes.NotFound, "assessment unavailable")
+	case domain.ErrInvalid:
+		return nil, status.Error(codes.InvalidArgument, "invalid outcome")
+	default:
+		return nil, status.Error(codes.Internal, "outcome unavailable")
+	}
 }
 func (s Server) Input(c context.Context, v *pb.OwnedID) (*pb.Submission, error) {
 	r, e := s.Service.Repo.Input(c, v.Id, v.UserId)

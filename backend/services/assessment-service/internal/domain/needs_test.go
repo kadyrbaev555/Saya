@@ -155,7 +155,7 @@ func TestVignettes(t *testing.T) {
 	for _, v := range []struct {
 		name string
 		q    quality
-	}{{"legacy", before}, {"rules 1, survey 2", current}, {"rules 1, urgency asked", full}} {
+	}{{"legacy", before}, {"rules, survey 2", current}, {"rules, urgency asked", full}} {
 		q := v.q
 		t.Logf("%-24s missed now %d/%d, missed urgent %d/%d %v, false alarms %d/%d %v, top need %d/%d, kappa %.3f",
 			v.name, q.missedNow, q.now, q.missedUrgent, q.urgent, q.missed, q.falseAlarms, q.calm, q.alarms, q.topMatched, q.top, q.kappa)

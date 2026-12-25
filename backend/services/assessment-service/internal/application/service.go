@@ -14,6 +14,7 @@ type Repository interface {
 	Get(context.Context, string, string) (domain.Result, error)
 	Complete(context.Context, string, string, []string, string, bool) error
 	RecoverStale(context.Context, time.Duration) error
+	SetOutcome(context.Context, string, string, string, domain.Outcome) error
 }
 type InputSource interface {
 	Fetch(context.Context, string, string) (domain.Signal, error)
@@ -66,6 +67,19 @@ func (s Service) Complete(ctx context.Context, id, user string, codes []string, 
 		}
 	}
 	return s.Repo.Complete(ctx, id, user, codes, provider, failed)
+}
+
+// SetOutcome records whether the suggested help worked. An empty outcome
+// removes the record.
+func (s Service) SetOutcome(ctx context.Context, id, user, topic string, outcome domain.Outcome) error {
+	result, e := s.Repo.Get(ctx, id, user)
+	if e != nil {
+		return e
+	}
+	if !result.AcceptsOutcome(topic, outcome) {
+		return domain.ErrInvalid
+	}
+	return s.Repo.SetOutcome(ctx, id, user, topic, outcome)
 }
 
 // staleAfter exceeds the full bounded retry budget of the assessment and AI queues.
