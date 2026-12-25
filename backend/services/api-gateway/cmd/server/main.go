@@ -129,7 +129,7 @@ func run() error {
 		}
 		key := c.ClientIP()
 		counts[key]++
-		limited := counts[key] > 120 || len(counts) > 10000
+		limited := counts[key] > cfg.RateLimit || len(counts) > 10000
 		if strings.HasPrefix(c.FullPath(), "/health/") {
 			limited = false
 		}
