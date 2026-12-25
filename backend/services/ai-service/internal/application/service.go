@@ -22,6 +22,10 @@ type Service struct {
 
 func (s Service) Process(ctx context.Context, id, user string) error {
 	input, e := s.Assessment.Input(ctx, id, user)
+	if e == domain.ErrNotFound {
+		// The person deleted the survey: there is nothing left to do.
+		return nil
+	}
 	if e != nil {
 		return e
 	}

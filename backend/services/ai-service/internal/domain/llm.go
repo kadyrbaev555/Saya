@@ -2,6 +2,8 @@ package domain
 
 import "errors"
 
+var ErrNotFound = errors.New("assessment unavailable")
+
 type Input struct {
 	Version              int32            `json:"-"`
 	Ratings              map[string]int32 `json:"ratings,omitempty"`

@@ -2,6 +2,8 @@ package adapters
 
 import (
 	"context"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"saya/ai-service/internal/domain"
 	pb "saya/contracts/workflow/v1"
 )
@@ -10,6 +12,9 @@ type Assessment struct{ Client pb.AssessmentClient }
 
 func (a Assessment) Input(ctx context.Context, id, user string) (domain.Input, error) {
 	v, e := a.Client.Input(ctx, &pb.OwnedID{Id: id, UserId: user})
+	if status.Code(e) == codes.NotFound {
+		return domain.Input{}, domain.ErrNotFound
+	}
 	if e != nil {
 		return domain.Input{}, e
 	}

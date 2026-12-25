@@ -107,4 +107,5 @@ func TestAssessmentPersistence(t *testing.T) {
 	checkWeeklyLifecycle(t, r, weekly, user, signal)
 	checkDynamics(t, r)
 	checkAppeals(t, r)
+	checkLifecycle(t, r)
 }
