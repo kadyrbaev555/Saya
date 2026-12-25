@@ -2,6 +2,7 @@ package grpcadapter
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -14,6 +15,7 @@ type Server struct {
 	pb.UnimplementedAuthServer
 	Registration   application.Registration
 	Service        *application.Service
+	Accounts       application.Accounts
 	RealtimeSigner application.RealtimeSigner
 }
 
@@ -29,6 +31,10 @@ func mapped(e error) error {
 		return status.Error(codes.InvalidArgument, "invalid input")
 	case errors.Is(e, domain.ErrConflict):
 		return status.Error(codes.AlreadyExists, "account unavailable")
+	case errors.Is(e, domain.ErrPassword):
+		return status.Error(codes.PermissionDenied, "password mismatch")
+	case errors.Is(e, domain.ErrLastAdmin):
+		return status.Error(codes.FailedPrecondition, "last administrator")
 	case errors.Is(e, domain.ErrCredentials):
 		return status.Error(codes.Unauthenticated, "invalid credentials")
 	default:
@@ -71,6 +77,24 @@ func (s *Server) Me(c context.Context, r *pb.Identity) (*pb.User, error) {
 		return nil, status.Error(codes.NotFound, "user unavailable")
 	}
 	return user(u), nil
+}
+
+func (s *Server) Export(c context.Context, r *pb.Identity) (*pb.PersonalData, error) {
+	v, e := s.Accounts.Store.Profile(c, r.UserId)
+	if e != nil {
+		return nil, status.Error(codes.NotFound, "user unavailable")
+	}
+	body, e := json.Marshal(v)
+	if e != nil {
+		return nil, mapped(e)
+	}
+	return &pb.PersonalData{Json: body}, nil
+}
+func (s *Server) DeleteAccount(c context.Context, r *pb.AccountDeletion) (*pb.Empty, error) {
+	if e := s.Accounts.Delete(c, r.UserId, r.Password); e != nil {
+		return nil, mapped(e)
+	}
+	return &pb.Empty{}, nil
 }
 
 func (s *Server) Realtime(c context.Context, r *pb.RealtimeRequest) (*pb.RealtimeToken, error) {

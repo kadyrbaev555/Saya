@@ -31,3 +31,7 @@ replace saya/messaging => ../../packages/messaging
 require saya/config v0.0.0
 
 replace saya/config => ../../packages/config
+
+require saya/platform v0.0.0
+
+replace saya/platform => ../../packages/platform
