@@ -226,7 +226,7 @@ func TestDirectionsKeepFinancialHelpExplicit(t *testing.T) {
 		t.Fatal("unexpected directions", d)
 	}
 	a.Needs = []string{"jobs", "financial"}
-	if d := Directions(a, Evaluate(a)); !slices.Equal(d, []string{"financial", "psychologist", "jobs"}) {
+	if d := Directions(a, Evaluate(a)); !slices.Equal(d, []string{"financial", "social", "psychologist", "jobs"}) {
 		t.Fatal("unexpected directions", d)
 	}
 }

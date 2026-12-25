@@ -208,9 +208,6 @@ func Directions(a Answers, needs []Need) []string {
 		if n.Level != LevelNow && n.Level != LevelWeek {
 			continue
 		}
-		if n.Topic == "expenses" && slices.Contains(a.Needs, "financial") {
-			continue
-		}
 		for _, t := range topics {
 			if t.id == n.Topic {
 				add(t.direction)
