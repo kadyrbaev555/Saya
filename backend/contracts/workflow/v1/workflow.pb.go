@@ -1508,6 +1508,8 @@ type NeedLevel struct {
 	Reasons       []string               `protobuf:"bytes,3,rep,name=reasons,proto3" json:"reasons,omitempty"`
 	FirstStep     string                 `protobuf:"bytes,4,opt,name=first_step,json=firstStep,proto3" json:"first_step,omitempty"`
 	Direction     string                 `protobuf:"bytes,5,opt,name=direction,proto3" json:"direction,omitempty"`
+	Trend         string                 `protobuf:"bytes,6,opt,name=trend,proto3" json:"trend,omitempty"`
+	Outcome       string                 `protobuf:"bytes,7,opt,name=outcome,proto3" json:"outcome,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1577,6 +1579,88 @@ func (x *NeedLevel) GetDirection() string {
 	return ""
 }
 
+func (x *NeedLevel) GetTrend() string {
+	if x != nil {
+		return x.Trend
+	}
+	return ""
+}
+
+func (x *NeedLevel) GetOutcome() string {
+	if x != nil {
+		return x.Outcome
+	}
+	return ""
+}
+
+type OutcomeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Topic         string                 `protobuf:"bytes,3,opt,name=topic,proto3" json:"topic,omitempty"`
+	Outcome       string                 `protobuf:"bytes,4,opt,name=outcome,proto3" json:"outcome,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OutcomeRequest) Reset() {
+	*x = OutcomeRequest{}
+	mi := &file_workflow_v1_workflow_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OutcomeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OutcomeRequest) ProtoMessage() {}
+
+func (x *OutcomeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workflow_v1_workflow_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OutcomeRequest.ProtoReflect.Descriptor instead.
+func (*OutcomeRequest) Descriptor() ([]byte, []int) {
+	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *OutcomeRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *OutcomeRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *OutcomeRequest) GetTopic() string {
+	if x != nil {
+		return x.Topic
+	}
+	return ""
+}
+
+func (x *OutcomeRequest) GetOutcome() string {
+	if x != nil {
+		return x.Outcome
+	}
+	return ""
+}
+
 type Completion struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -1590,7 +1674,7 @@ type Completion struct {
 
 func (x *Completion) Reset() {
 	*x = Completion{}
-	mi := &file_workflow_v1_workflow_proto_msgTypes[25]
+	mi := &file_workflow_v1_workflow_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1602,7 +1686,7 @@ func (x *Completion) String() string {
 func (*Completion) ProtoMessage() {}
 
 func (x *Completion) ProtoReflect() protoreflect.Message {
-	mi := &file_workflow_v1_workflow_proto_msgTypes[25]
+	mi := &file_workflow_v1_workflow_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1615,7 +1699,7 @@ func (x *Completion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Completion.ProtoReflect.Descriptor instead.
 func (*Completion) Descriptor() ([]byte, []int) {
-	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{25}
+	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *Completion) GetId() string {
@@ -1663,7 +1747,7 @@ type HistoryRequest struct {
 
 func (x *HistoryRequest) Reset() {
 	*x = HistoryRequest{}
-	mi := &file_workflow_v1_workflow_proto_msgTypes[26]
+	mi := &file_workflow_v1_workflow_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1675,7 +1759,7 @@ func (x *HistoryRequest) String() string {
 func (*HistoryRequest) ProtoMessage() {}
 
 func (x *HistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workflow_v1_workflow_proto_msgTypes[26]
+	mi := &file_workflow_v1_workflow_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1688,7 +1772,7 @@ func (x *HistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HistoryRequest.ProtoReflect.Descriptor instead.
 func (*HistoryRequest) Descriptor() ([]byte, []int) {
-	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{26}
+	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *HistoryRequest) GetUserId() string {
@@ -1716,7 +1800,7 @@ type DeviceRequest struct {
 
 func (x *DeviceRequest) Reset() {
 	*x = DeviceRequest{}
-	mi := &file_workflow_v1_workflow_proto_msgTypes[27]
+	mi := &file_workflow_v1_workflow_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1728,7 +1812,7 @@ func (x *DeviceRequest) String() string {
 func (*DeviceRequest) ProtoMessage() {}
 
 func (x *DeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workflow_v1_workflow_proto_msgTypes[27]
+	mi := &file_workflow_v1_workflow_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1741,7 +1825,7 @@ func (x *DeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceRequest.ProtoReflect.Descriptor instead.
 func (*DeviceRequest) Descriptor() ([]byte, []int) {
-	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{27}
+	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *DeviceRequest) GetUserId() string {
@@ -1780,7 +1864,7 @@ type WeeklyEntry struct {
 
 func (x *WeeklyEntry) Reset() {
 	*x = WeeklyEntry{}
-	mi := &file_workflow_v1_workflow_proto_msgTypes[28]
+	mi := &file_workflow_v1_workflow_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1792,7 +1876,7 @@ func (x *WeeklyEntry) String() string {
 func (*WeeklyEntry) ProtoMessage() {}
 
 func (x *WeeklyEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_workflow_v1_workflow_proto_msgTypes[28]
+	mi := &file_workflow_v1_workflow_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1805,7 +1889,7 @@ func (x *WeeklyEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WeeklyEntry.ProtoReflect.Descriptor instead.
 func (*WeeklyEntry) Descriptor() ([]byte, []int) {
-	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{28}
+	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *WeeklyEntry) GetId() string {
@@ -1870,7 +1954,7 @@ type WeeklyHistory struct {
 
 func (x *WeeklyHistory) Reset() {
 	*x = WeeklyHistory{}
-	mi := &file_workflow_v1_workflow_proto_msgTypes[29]
+	mi := &file_workflow_v1_workflow_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1882,7 +1966,7 @@ func (x *WeeklyHistory) String() string {
 func (*WeeklyHistory) ProtoMessage() {}
 
 func (x *WeeklyHistory) ProtoReflect() protoreflect.Message {
-	mi := &file_workflow_v1_workflow_proto_msgTypes[29]
+	mi := &file_workflow_v1_workflow_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1895,7 +1979,7 @@ func (x *WeeklyHistory) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WeeklyHistory.ProtoReflect.Descriptor instead.
 func (*WeeklyHistory) Descriptor() ([]byte, []int) {
-	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{29}
+	return file_workflow_v1_workflow_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *WeeklyHistory) GetEntries() []*WeeklyEntry {
@@ -2094,14 +2178,21 @@ const file_workflow_v1_workflow_proto_rawDesc = "" +
 	"\fRatingsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01B\r\n" +
-	"\v_percentage\"\x8e\x01\n" +
+	"\v_percentage\"\xbe\x01\n" +
 	"\tNeedLevel\x12\x14\n" +
 	"\x05topic\x18\x01 \x01(\tR\x05topic\x12\x14\n" +
 	"\x05level\x18\x02 \x01(\tR\x05level\x12\x18\n" +
 	"\areasons\x18\x03 \x03(\tR\areasons\x12\x1d\n" +
 	"\n" +
 	"first_step\x18\x04 \x01(\tR\tfirstStep\x12\x1c\n" +
-	"\tdirection\x18\x05 \x01(\tR\tdirection\"\x93\x01\n" +
+	"\tdirection\x18\x05 \x01(\tR\tdirection\x12\x14\n" +
+	"\x05trend\x18\x06 \x01(\tR\x05trend\x12\x18\n" +
+	"\aoutcome\x18\a \x01(\tR\aoutcome\"i\n" +
+	"\x0eOutcomeRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x14\n" +
+	"\x05topic\x18\x03 \x01(\tR\x05topic\x12\x18\n" +
+	"\aoutcome\x18\x04 \x01(\tR\aoutcome\"\x93\x01\n" +
 	"\n" +
 	"Completion\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
@@ -2144,9 +2235,11 @@ const file_workflow_v1_workflow_proto_rawDesc = "" +
 	"\x06Latest\x12\x17.saya.workflow.v1.Owner\x1a\x1b.saya.workflow.v1.Operation\x12C\n" +
 	"\aCurrent\x12\x17.saya.workflow.v1.Empty\x1a\x1f.saya.workflow.v1.Questionnaire\x12C\n" +
 	"\x06Submit\x12\x1c.saya.workflow.v1.Submission\x1a\x1b.saya.workflow.v1.Operation\x12@\n" +
-	"\x05Input\x12\x19.saya.workflow.v1.OwnedID\x1a\x1c.saya.workflow.v1.Submission2\xff\x06\n" +
+	"\x05Input\x12\x19.saya.workflow.v1.OwnedID\x1a\x1c.saya.workflow.v1.Submission2\xc8\a\n" +
 	"\n" +
-	"Assessment\x12L\n" +
+	"Assessment\x12G\n" +
+	"\n" +
+	"SetOutcome\x12 .saya.workflow.v1.OutcomeRequest\x1a\x17.saya.workflow.v1.Empty\x12L\n" +
 	"\x0eBindPayoutCard\x12\x19.saya.workflow.v1.OwnedID\x1a\x1f.saya.workflow.v1.CheckoutReply\x12M\n" +
 	"\x0ePayoutCallback\x12\".saya.workflow.v1.CardNotification\x1a\x17.saya.workflow.v1.Empty\x12K\n" +
 	"\fCardCallback\x12\".saya.workflow.v1.CardNotification\x1a\x17.saya.workflow.v1.Empty\x12N\n" +
@@ -2176,7 +2269,7 @@ func file_workflow_v1_workflow_proto_rawDescGZIP() []byte {
 	return file_workflow_v1_workflow_proto_rawDescData
 }
 
-var file_workflow_v1_workflow_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
+var file_workflow_v1_workflow_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
 var file_workflow_v1_workflow_proto_goTypes = []any{
 	(*AppealQuery)(nil),           // 0: saya.workflow.v1.AppealQuery
 	(*AppealItem)(nil),            // 1: saya.workflow.v1.AppealItem
@@ -2203,89 +2296,92 @@ var file_workflow_v1_workflow_proto_goTypes = []any{
 	(*Operation)(nil),             // 22: saya.workflow.v1.Operation
 	(*Result)(nil),                // 23: saya.workflow.v1.Result
 	(*NeedLevel)(nil),             // 24: saya.workflow.v1.NeedLevel
-	(*Completion)(nil),            // 25: saya.workflow.v1.Completion
-	(*HistoryRequest)(nil),        // 26: saya.workflow.v1.HistoryRequest
-	(*DeviceRequest)(nil),         // 27: saya.workflow.v1.DeviceRequest
-	(*WeeklyEntry)(nil),           // 28: saya.workflow.v1.WeeklyEntry
-	(*WeeklyHistory)(nil),         // 29: saya.workflow.v1.WeeklyHistory
-	nil,                           // 30: saya.workflow.v1.PaymentResult.FieldsEntry
-	nil,                           // 31: saya.workflow.v1.SignalsRequest.ResponsesEntry
-	nil,                           // 32: saya.workflow.v1.SignalsRequest.RatingsEntry
-	nil,                           // 33: saya.workflow.v1.SignalsRequest.UrgencyEntry
-	nil,                           // 34: saya.workflow.v1.FocusRequest.RatingsEntry
-	nil,                           // 35: saya.workflow.v1.Question.VariantsEntry
-	nil,                           // 36: saya.workflow.v1.Submission.AnswersEntry
-	nil,                           // 37: saya.workflow.v1.Submission.ResponsesEntry
-	nil,                           // 38: saya.workflow.v1.Submission.RatingsEntry
-	nil,                           // 39: saya.workflow.v1.Submission.QuestionFocusEntry
-	nil,                           // 40: saya.workflow.v1.Submission.UrgencyEntry
-	nil,                           // 41: saya.workflow.v1.Submission.SupportEntry
-	nil,                           // 42: saya.workflow.v1.Result.RatingsEntry
-	nil,                           // 43: saya.workflow.v1.WeeklyEntry.RatingsEntry
+	(*OutcomeRequest)(nil),        // 25: saya.workflow.v1.OutcomeRequest
+	(*Completion)(nil),            // 26: saya.workflow.v1.Completion
+	(*HistoryRequest)(nil),        // 27: saya.workflow.v1.HistoryRequest
+	(*DeviceRequest)(nil),         // 28: saya.workflow.v1.DeviceRequest
+	(*WeeklyEntry)(nil),           // 29: saya.workflow.v1.WeeklyEntry
+	(*WeeklyHistory)(nil),         // 30: saya.workflow.v1.WeeklyHistory
+	nil,                           // 31: saya.workflow.v1.PaymentResult.FieldsEntry
+	nil,                           // 32: saya.workflow.v1.SignalsRequest.ResponsesEntry
+	nil,                           // 33: saya.workflow.v1.SignalsRequest.RatingsEntry
+	nil,                           // 34: saya.workflow.v1.SignalsRequest.UrgencyEntry
+	nil,                           // 35: saya.workflow.v1.FocusRequest.RatingsEntry
+	nil,                           // 36: saya.workflow.v1.Question.VariantsEntry
+	nil,                           // 37: saya.workflow.v1.Submission.AnswersEntry
+	nil,                           // 38: saya.workflow.v1.Submission.ResponsesEntry
+	nil,                           // 39: saya.workflow.v1.Submission.RatingsEntry
+	nil,                           // 40: saya.workflow.v1.Submission.QuestionFocusEntry
+	nil,                           // 41: saya.workflow.v1.Submission.UrgencyEntry
+	nil,                           // 42: saya.workflow.v1.Submission.SupportEntry
+	nil,                           // 43: saya.workflow.v1.Result.RatingsEntry
+	nil,                           // 44: saya.workflow.v1.WeeklyEntry.RatingsEntry
 }
 var file_workflow_v1_workflow_proto_depIdxs = []int32{
 	1,  // 0: saya.workflow.v1.AppealList.items:type_name -> saya.workflow.v1.AppealItem
-	30, // 1: saya.workflow.v1.PaymentResult.fields:type_name -> saya.workflow.v1.PaymentResult.FieldsEntry
-	31, // 2: saya.workflow.v1.SignalsRequest.responses:type_name -> saya.workflow.v1.SignalsRequest.ResponsesEntry
-	32, // 3: saya.workflow.v1.SignalsRequest.ratings:type_name -> saya.workflow.v1.SignalsRequest.RatingsEntry
-	33, // 4: saya.workflow.v1.SignalsRequest.urgency:type_name -> saya.workflow.v1.SignalsRequest.UrgencyEntry
+	31, // 1: saya.workflow.v1.PaymentResult.fields:type_name -> saya.workflow.v1.PaymentResult.FieldsEntry
+	32, // 2: saya.workflow.v1.SignalsRequest.responses:type_name -> saya.workflow.v1.SignalsRequest.ResponsesEntry
+	33, // 3: saya.workflow.v1.SignalsRequest.ratings:type_name -> saya.workflow.v1.SignalsRequest.RatingsEntry
+	34, // 4: saya.workflow.v1.SignalsRequest.urgency:type_name -> saya.workflow.v1.SignalsRequest.UrgencyEntry
 	11, // 5: saya.workflow.v1.SignalsResult.items:type_name -> saya.workflow.v1.TextSignal
-	34, // 6: saya.workflow.v1.FocusRequest.ratings:type_name -> saya.workflow.v1.FocusRequest.RatingsEntry
+	35, // 6: saya.workflow.v1.FocusRequest.ratings:type_name -> saya.workflow.v1.FocusRequest.RatingsEntry
 	19, // 7: saya.workflow.v1.Questionnaire.questions:type_name -> saya.workflow.v1.Question
-	35, // 8: saya.workflow.v1.Question.variants:type_name -> saya.workflow.v1.Question.VariantsEntry
-	36, // 9: saya.workflow.v1.Submission.answers:type_name -> saya.workflow.v1.Submission.AnswersEntry
-	37, // 10: saya.workflow.v1.Submission.responses:type_name -> saya.workflow.v1.Submission.ResponsesEntry
-	38, // 11: saya.workflow.v1.Submission.ratings:type_name -> saya.workflow.v1.Submission.RatingsEntry
-	39, // 12: saya.workflow.v1.Submission.question_focus:type_name -> saya.workflow.v1.Submission.QuestionFocusEntry
-	40, // 13: saya.workflow.v1.Submission.urgency:type_name -> saya.workflow.v1.Submission.UrgencyEntry
-	41, // 14: saya.workflow.v1.Submission.support:type_name -> saya.workflow.v1.Submission.SupportEntry
-	42, // 15: saya.workflow.v1.Result.ratings:type_name -> saya.workflow.v1.Result.RatingsEntry
+	36, // 8: saya.workflow.v1.Question.variants:type_name -> saya.workflow.v1.Question.VariantsEntry
+	37, // 9: saya.workflow.v1.Submission.answers:type_name -> saya.workflow.v1.Submission.AnswersEntry
+	38, // 10: saya.workflow.v1.Submission.responses:type_name -> saya.workflow.v1.Submission.ResponsesEntry
+	39, // 11: saya.workflow.v1.Submission.ratings:type_name -> saya.workflow.v1.Submission.RatingsEntry
+	40, // 12: saya.workflow.v1.Submission.question_focus:type_name -> saya.workflow.v1.Submission.QuestionFocusEntry
+	41, // 13: saya.workflow.v1.Submission.urgency:type_name -> saya.workflow.v1.Submission.UrgencyEntry
+	42, // 14: saya.workflow.v1.Submission.support:type_name -> saya.workflow.v1.Submission.SupportEntry
+	43, // 15: saya.workflow.v1.Result.ratings:type_name -> saya.workflow.v1.Result.RatingsEntry
 	24, // 16: saya.workflow.v1.Result.needs:type_name -> saya.workflow.v1.NeedLevel
-	43, // 17: saya.workflow.v1.WeeklyEntry.ratings:type_name -> saya.workflow.v1.WeeklyEntry.RatingsEntry
+	44, // 17: saya.workflow.v1.WeeklyEntry.ratings:type_name -> saya.workflow.v1.WeeklyEntry.RatingsEntry
 	24, // 18: saya.workflow.v1.WeeklyEntry.needs:type_name -> saya.workflow.v1.NeedLevel
-	28, // 19: saya.workflow.v1.WeeklyHistory.entries:type_name -> saya.workflow.v1.WeeklyEntry
+	29, // 19: saya.workflow.v1.WeeklyHistory.entries:type_name -> saya.workflow.v1.WeeklyEntry
 	16, // 20: saya.workflow.v1.Survey.Interview:input_type -> saya.workflow.v1.InterviewRequest
 	17, // 21: saya.workflow.v1.Survey.Latest:input_type -> saya.workflow.v1.Owner
 	15, // 22: saya.workflow.v1.Survey.Current:input_type -> saya.workflow.v1.Empty
 	20, // 23: saya.workflow.v1.Survey.Submit:input_type -> saya.workflow.v1.Submission
 	21, // 24: saya.workflow.v1.Survey.Input:input_type -> saya.workflow.v1.OwnedID
-	21, // 25: saya.workflow.v1.Assessment.BindPayoutCard:input_type -> saya.workflow.v1.OwnedID
-	7,  // 26: saya.workflow.v1.Assessment.PayoutCallback:input_type -> saya.workflow.v1.CardNotification
-	7,  // 27: saya.workflow.v1.Assessment.CardCallback:input_type -> saya.workflow.v1.CardNotification
-	4,  // 28: saya.workflow.v1.Assessment.Checkout:input_type -> saya.workflow.v1.CheckoutRequest
-	6,  // 29: saya.workflow.v1.Assessment.PaymentCallback:input_type -> saya.workflow.v1.PaymentResult
-	0,  // 30: saya.workflow.v1.Assessment.Appeals:input_type -> saya.workflow.v1.AppealQuery
-	3,  // 31: saya.workflow.v1.Assessment.MutateAppeal:input_type -> saya.workflow.v1.AppealChange
-	26, // 32: saya.workflow.v1.Assessment.History:input_type -> saya.workflow.v1.HistoryRequest
-	27, // 33: saya.workflow.v1.Assessment.SetDevice:input_type -> saya.workflow.v1.DeviceRequest
-	21, // 34: saya.workflow.v1.Assessment.Get:input_type -> saya.workflow.v1.OwnedID
-	21, // 35: saya.workflow.v1.Assessment.Input:input_type -> saya.workflow.v1.OwnedID
-	25, // 36: saya.workflow.v1.Assessment.Complete:input_type -> saya.workflow.v1.Completion
-	13, // 37: saya.workflow.v1.InterviewAssistant.Focus:input_type -> saya.workflow.v1.FocusRequest
-	15, // 38: saya.workflow.v1.InterviewAssistant.Capabilities:input_type -> saya.workflow.v1.Empty
-	10, // 39: saya.workflow.v1.InterviewAssistant.Signals:input_type -> saya.workflow.v1.SignalsRequest
-	18, // 40: saya.workflow.v1.Survey.Interview:output_type -> saya.workflow.v1.Questionnaire
-	22, // 41: saya.workflow.v1.Survey.Latest:output_type -> saya.workflow.v1.Operation
-	18, // 42: saya.workflow.v1.Survey.Current:output_type -> saya.workflow.v1.Questionnaire
-	22, // 43: saya.workflow.v1.Survey.Submit:output_type -> saya.workflow.v1.Operation
-	20, // 44: saya.workflow.v1.Survey.Input:output_type -> saya.workflow.v1.Submission
-	5,  // 45: saya.workflow.v1.Assessment.BindPayoutCard:output_type -> saya.workflow.v1.CheckoutReply
-	15, // 46: saya.workflow.v1.Assessment.PayoutCallback:output_type -> saya.workflow.v1.Empty
-	15, // 47: saya.workflow.v1.Assessment.CardCallback:output_type -> saya.workflow.v1.Empty
-	5,  // 48: saya.workflow.v1.Assessment.Checkout:output_type -> saya.workflow.v1.CheckoutReply
-	8,  // 49: saya.workflow.v1.Assessment.PaymentCallback:output_type -> saya.workflow.v1.PaymentAck
-	2,  // 50: saya.workflow.v1.Assessment.Appeals:output_type -> saya.workflow.v1.AppealList
-	15, // 51: saya.workflow.v1.Assessment.MutateAppeal:output_type -> saya.workflow.v1.Empty
-	29, // 52: saya.workflow.v1.Assessment.History:output_type -> saya.workflow.v1.WeeklyHistory
-	15, // 53: saya.workflow.v1.Assessment.SetDevice:output_type -> saya.workflow.v1.Empty
-	23, // 54: saya.workflow.v1.Assessment.Get:output_type -> saya.workflow.v1.Result
-	20, // 55: saya.workflow.v1.Assessment.Input:output_type -> saya.workflow.v1.Submission
-	15, // 56: saya.workflow.v1.Assessment.Complete:output_type -> saya.workflow.v1.Empty
-	14, // 57: saya.workflow.v1.InterviewAssistant.Focus:output_type -> saya.workflow.v1.FocusResult
-	9,  // 58: saya.workflow.v1.InterviewAssistant.Capabilities:output_type -> saya.workflow.v1.AssistantCapabilities
-	12, // 59: saya.workflow.v1.InterviewAssistant.Signals:output_type -> saya.workflow.v1.SignalsResult
-	40, // [40:60] is the sub-list for method output_type
-	20, // [20:40] is the sub-list for method input_type
+	25, // 25: saya.workflow.v1.Assessment.SetOutcome:input_type -> saya.workflow.v1.OutcomeRequest
+	21, // 26: saya.workflow.v1.Assessment.BindPayoutCard:input_type -> saya.workflow.v1.OwnedID
+	7,  // 27: saya.workflow.v1.Assessment.PayoutCallback:input_type -> saya.workflow.v1.CardNotification
+	7,  // 28: saya.workflow.v1.Assessment.CardCallback:input_type -> saya.workflow.v1.CardNotification
+	4,  // 29: saya.workflow.v1.Assessment.Checkout:input_type -> saya.workflow.v1.CheckoutRequest
+	6,  // 30: saya.workflow.v1.Assessment.PaymentCallback:input_type -> saya.workflow.v1.PaymentResult
+	0,  // 31: saya.workflow.v1.Assessment.Appeals:input_type -> saya.workflow.v1.AppealQuery
+	3,  // 32: saya.workflow.v1.Assessment.MutateAppeal:input_type -> saya.workflow.v1.AppealChange
+	27, // 33: saya.workflow.v1.Assessment.History:input_type -> saya.workflow.v1.HistoryRequest
+	28, // 34: saya.workflow.v1.Assessment.SetDevice:input_type -> saya.workflow.v1.DeviceRequest
+	21, // 35: saya.workflow.v1.Assessment.Get:input_type -> saya.workflow.v1.OwnedID
+	21, // 36: saya.workflow.v1.Assessment.Input:input_type -> saya.workflow.v1.OwnedID
+	26, // 37: saya.workflow.v1.Assessment.Complete:input_type -> saya.workflow.v1.Completion
+	13, // 38: saya.workflow.v1.InterviewAssistant.Focus:input_type -> saya.workflow.v1.FocusRequest
+	15, // 39: saya.workflow.v1.InterviewAssistant.Capabilities:input_type -> saya.workflow.v1.Empty
+	10, // 40: saya.workflow.v1.InterviewAssistant.Signals:input_type -> saya.workflow.v1.SignalsRequest
+	18, // 41: saya.workflow.v1.Survey.Interview:output_type -> saya.workflow.v1.Questionnaire
+	22, // 42: saya.workflow.v1.Survey.Latest:output_type -> saya.workflow.v1.Operation
+	18, // 43: saya.workflow.v1.Survey.Current:output_type -> saya.workflow.v1.Questionnaire
+	22, // 44: saya.workflow.v1.Survey.Submit:output_type -> saya.workflow.v1.Operation
+	20, // 45: saya.workflow.v1.Survey.Input:output_type -> saya.workflow.v1.Submission
+	15, // 46: saya.workflow.v1.Assessment.SetOutcome:output_type -> saya.workflow.v1.Empty
+	5,  // 47: saya.workflow.v1.Assessment.BindPayoutCard:output_type -> saya.workflow.v1.CheckoutReply
+	15, // 48: saya.workflow.v1.Assessment.PayoutCallback:output_type -> saya.workflow.v1.Empty
+	15, // 49: saya.workflow.v1.Assessment.CardCallback:output_type -> saya.workflow.v1.Empty
+	5,  // 50: saya.workflow.v1.Assessment.Checkout:output_type -> saya.workflow.v1.CheckoutReply
+	8,  // 51: saya.workflow.v1.Assessment.PaymentCallback:output_type -> saya.workflow.v1.PaymentAck
+	2,  // 52: saya.workflow.v1.Assessment.Appeals:output_type -> saya.workflow.v1.AppealList
+	15, // 53: saya.workflow.v1.Assessment.MutateAppeal:output_type -> saya.workflow.v1.Empty
+	30, // 54: saya.workflow.v1.Assessment.History:output_type -> saya.workflow.v1.WeeklyHistory
+	15, // 55: saya.workflow.v1.Assessment.SetDevice:output_type -> saya.workflow.v1.Empty
+	23, // 56: saya.workflow.v1.Assessment.Get:output_type -> saya.workflow.v1.Result
+	20, // 57: saya.workflow.v1.Assessment.Input:output_type -> saya.workflow.v1.Submission
+	15, // 58: saya.workflow.v1.Assessment.Complete:output_type -> saya.workflow.v1.Empty
+	14, // 59: saya.workflow.v1.InterviewAssistant.Focus:output_type -> saya.workflow.v1.FocusResult
+	9,  // 60: saya.workflow.v1.InterviewAssistant.Capabilities:output_type -> saya.workflow.v1.AssistantCapabilities
+	12, // 61: saya.workflow.v1.InterviewAssistant.Signals:output_type -> saya.workflow.v1.SignalsResult
+	41, // [41:62] is the sub-list for method output_type
+	20, // [20:41] is the sub-list for method input_type
 	20, // [20:20] is the sub-list for extension type_name
 	20, // [20:20] is the sub-list for extension extendee
 	0,  // [0:20] is the sub-list for field type_name
@@ -2297,14 +2393,14 @@ func file_workflow_v1_workflow_proto_init() {
 		return
 	}
 	file_workflow_v1_workflow_proto_msgTypes[23].OneofWrappers = []any{}
-	file_workflow_v1_workflow_proto_msgTypes[28].OneofWrappers = []any{}
+	file_workflow_v1_workflow_proto_msgTypes[29].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workflow_v1_workflow_proto_rawDesc), len(file_workflow_v1_workflow_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   44,
+			NumMessages:   45,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

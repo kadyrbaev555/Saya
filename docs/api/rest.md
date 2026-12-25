@@ -41,3 +41,11 @@ GET assessments/{id} и weekly/history возвращают needs, упоряд�
 GET /api/v1/surveys/interview/assistant возвращает focus и signals: доступны ли подбор вопросов и разбор текста на этом сервере. Клиенты скрывают недоступные функции.
 
 POST /api/v1/surveys/interview/signals принимает responses, ratings, urgency и consent=true, возвращает items с topic, kind и quote. Ничего не сохраняет. Ошибки: 400 без согласия или с неверными данными, 503 при выключенной функции или сбое провайдера.
+
+## Динамика и обратная связь
+
+В needs добавлены trend (worse, better или пусто) и outcome — отметка человека о предложенной помощи.
+
+POST /api/v1/assessments/{id}/outcomes принимает topic и outcome: helped, partly, no_help, not_tried или пустую строку, которая удаляет отметку. Ответ 204. Ошибка 400 возвращается, если по теме ничего не предлагалось или значение неизвестно, 404 — для чужого результата. Отметки о безопасности не принимаются.
+
+next_due в weekly/history наступает через 3 или 7 дней после последнего результата.

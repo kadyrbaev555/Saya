@@ -25,7 +25,7 @@ func checkWeeklyLifecycle(t *testing.T, r Repository, id, user string, signal do
 	t.Helper()
 	ctx := context.Background()
 	h, e := r.History(ctx, user, "")
-	if e != nil || len(h.Entries) != 1 || h.Due || h.NextDue-h.Entries[0].CompletedAt < 604800 || h.NextDue-h.Entries[0].CompletedAt > 604801 {
+	if e != nil || len(h.Entries) != 1 || h.Due || h.NextDue-h.Entries[0].CompletedAt < 259200 || h.NextDue-h.Entries[0].CompletedAt > 259201 { // new urgent need
 		t.Fatal("weekly history/schedule", e)
 	}
 	if foreign, e := r.History(ctx, uuid.NewString(), ""); e != nil || len(foreign.Entries) != 0 || foreign.NextDue != 0 {

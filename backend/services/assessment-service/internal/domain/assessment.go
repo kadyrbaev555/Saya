@@ -22,6 +22,7 @@ type Signal struct {
 	UnsafeAtHome         *bool              `json:"unsafe_at_home,omitempty"`
 	InformationRequested bool               `json:"information_requested"`
 	ExternalConsent      bool               `json:"external_consent"`
+	Previous             *Previous          `json:"previous,omitempty"`
 }
 
 // SelfAssessed reports whether the result is defined by the user's confirmed
@@ -29,7 +30,7 @@ type Signal struct {
 func (s Signal) SelfAssessed() bool { return s.SourceVersion == 2 || s.SourceVersion == 3 }
 
 func (s Signal) answers() Answers {
-	return Answers{Ratings: s.Ratings, Needs: s.Needs, ImmediateThreat: s.ImmediateThreat, UnsafeAtHome: s.UnsafeAtHome, Urgency: s.Urgency, Support: s.Support, Priority: s.Priority}
+	return Answers{Ratings: s.Ratings, Needs: s.Needs, ImmediateThreat: s.ImmediateThreat, UnsafeAtHome: s.UnsafeAtHome, Urgency: s.Urgency, Support: s.Support, Priority: s.Priority, Previous: s.Previous}
 }
 
 type Result struct {
@@ -46,6 +47,8 @@ type Result struct {
 	Recommendations []string         `json:"recommendations"`
 	Disclaimer      string           `json:"disclaimer"`
 	Provider        string           `json:"provider"`
+	// Outcomes are recorded later and stored apart from the result.
+	Outcomes map[string]Outcome `json:"-"`
 }
 
 const Disclaimer = "Демонстрационный результат, не диагноз и не валидированная оценка риска. Сервис не вызывает экстренную помощь и не является кризисным центром."

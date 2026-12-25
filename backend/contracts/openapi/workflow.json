@@ -1043,6 +1043,77 @@
           }
         }
       }
+    },
+    "/api/v1/assessments/{id}/outcomes": {
+      "post": {
+        "summary": "Report whether the suggested help worked; an empty outcome removes the report",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "topic",
+                  "outcome"
+                ],
+                "properties": {
+                  "topic": {
+                    "type": "string",
+                    "enum": [
+                      "housing",
+                      "expenses",
+                      "work",
+                      "connection",
+                      "daily"
+                    ]
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "",
+                      "helped",
+                      "partly",
+                      "no_help",
+                      "not_tried"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Help was not suggested for this topic or the outcome is unknown"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1290,6 +1361,24 @@
           },
           "direction": {
             "type": "string"
+          },
+          "trend": {
+            "type": "string",
+            "enum": [
+              "",
+              "worse",
+              "better"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "",
+              "helped",
+              "partly",
+              "no_help",
+              "not_tried"
+            ]
           }
         }
       }

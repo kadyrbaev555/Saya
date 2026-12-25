@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { authorized } from "./api";
 import { AppealEditor } from "./appeals";
 import { directions, topics } from "./survey";
 
@@ -8,6 +10,8 @@ export interface Need {
   reasons: string[] | null;
   first_step: string;
   direction: string;
+  trend: "" | "worse" | "better";
+  outcome: string;
 }
 export const levels: Record<Need["level"], string> = {
   now: "Нужно сейчас",
@@ -16,6 +20,63 @@ export const levels: Record<Need["level"], string> = {
   supported: "Опора есть",
   unknown: "Мало данных",
 };
+
+const trends = { worse: "стало труднее", better: "стало легче" };
+const outcomes: Record<string, string> = {
+  helped: "Помогло",
+  partly: "Частично",
+  no_help: "Не помогло",
+  not_tried: "Ещё не пробовали",
+};
+
+function Level({ need }: { need: Need }) {
+  return (
+    <>
+      {levels[need.level]}
+      {need.trend && " · " + trends[need.trend]}
+    </>
+  );
+}
+
+/** The next result takes this report into account. */
+function Outcome({ need, assessment }: { need: Need; assessment: string }) {
+  const [saved, setSaved] = useState(need.outcome);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function report(value: string) {
+    const outcome = saved === value ? "" : value;
+    setBusy(true);
+    setFailed(false);
+    try {
+      await authorized(
+        "/assessments/" + encodeURIComponent(assessment) + "/outcomes",
+        { topic: need.topic, outcome },
+      );
+      setSaved(outcome);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <fieldset disabled={busy}>
+      <legend>Когда попробуете, отметьте, помогло ли это</legend>
+      <div className="choices wrap">
+        {Object.entries(outcomes).map(([key, label]) => (
+          <button
+            key={key}
+            aria-pressed={saved === key}
+            onClick={() => report(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {failed && <p role="alert">Не удалось сохранить отметку.</p>}
+    </fieldset>
+  );
+}
 
 export function Direction({
   id,
@@ -57,7 +118,9 @@ export function Needs({
       {main.map((n) => (
         <article className={"history-entry need " + n.level} key={n.topic}>
           <h3>{topics[n.topic]}</h3>
-          <strong>{levels[n.level]}</strong>
+          <strong>
+            <Level need={n} />
+          </strong>
           <p>{n.first_step}</p>
           <Direction
             id={n.direction}
@@ -72,13 +135,14 @@ export function Needs({
               ))}
             </ul>
           </details>
+          <Outcome need={n} assessment={assessment} />
         </article>
       ))}
       {rest.length > 0 && (
         <ul>
           {rest.map((n) => (
             <li key={n.topic}>
-              {topics[n.topic]} · {levels[n.level]}
+              {topics[n.topic]} · <Level need={n} />
             </li>
           ))}
         </ul>

@@ -442,6 +442,21 @@ func run() error {
 		}
 		c.JSON(200, gin.H{"id": v.Id, "status": v.Status, "version": v.Version, "summary": v.Summary, "ratings": v.Ratings, "percentage": v.Percentage, "directions": v.Directions, "needs": needLevels(v.Needs), "immediate_threat_reported": v.ImmediateThreatReported, "recommendations": v.Recommendations, "disclaimer": v.Disclaimer, "provider": v.Provider})
 	})
+	r.POST("/api/v1/assessments/:id/outcomes", authenticate, func(c *gin.Context) {
+		var body struct {
+			Topic   string  `json:"topic"`
+			Outcome *string `json:"outcome"`
+		}
+		if _, e := uuid.Parse(c.Param("id")); e != nil || c.ShouldBindJSON(&body) != nil || body.Outcome == nil {
+			c.Status(400)
+			return
+		}
+		if _, e := assessment.SetOutcome(c.Request.Context(), &wp.OutcomeRequest{Id: c.Param("id"), UserId: c.GetString("user_id"), Topic: body.Topic, Outcome: *body.Outcome}); e != nil {
+			fail(c, e)
+			return
+		}
+		c.Status(204)
+	})
 	r.POST("/api/v1/support/vacancies", authenticate, vacancySearch(&http.Client{Timeout: 6 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, cfg.HHAppToken))
 	r.GET("/api/v1/users/me", authenticate, func(c *gin.Context) {
 		u, e := client.Me(c.Request.Context(), &pb.Identity{UserId: c.GetString("user_id")})
@@ -506,7 +521,7 @@ func run() error {
 func needLevels(items []*wp.NeedLevel) []gin.H {
 	out := make([]gin.H, 0, len(items))
 	for _, n := range items {
-		out = append(out, gin.H{"topic": n.Topic, "level": n.Level, "reasons": n.Reasons, "first_step": n.FirstStep, "direction": n.Direction})
+		out = append(out, gin.H{"topic": n.Topic, "level": n.Level, "reasons": n.Reasons, "first_step": n.FirstStep, "direction": n.Direction, "trend": n.Trend, "outcome": n.Outcome})
 	}
 	return out
 }
