@@ -67,6 +67,10 @@ class FakeApi extends Api {
       submitted = true;
       expect(body?['ratings'], {'housing': 1});
       expect(body?['responses'], {'housing': 'Ищу жильё'});
+      expect(body?['answers'], {
+        'immediate_threat': false,
+        'unsafe_at_home': true,
+      });
       expect(body?['external_llm_consent'], false);
       return {'id': 'demo-assessment', 'status': 'pending'};
     }
@@ -207,6 +211,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('demo@example.test'), findsOneWidget);
     await tester.tap(find.text('Пройти опрос о неделе'));
+    await tester.pumpAndSettle();
+    expect(find.text('102'), findsNothing);
+    await tester.tap(find.text('Дома мне небезопасно'));
+    await tester.pumpAndSettle();
+    expect(find.text('102'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Дальше'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Дальше'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(SwitchListTile));
     await tester.pumpAndSettle();

@@ -25,7 +25,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       final signedIn = ref.read(sessionProvider).asData?.value != null;
       if ((state.uri.path == '/home' ||
               (state.uri.path.startsWith('/support/') &&
-                  state.uri.path != '/support/emergency') ||
+                  state.uri.path != '/support/emergency' &&
+                  state.uri.path != '/support/safety') ||
               state.uri.path.startsWith('/appeals/') ||
               state.uri.path == '/history' ||
               state.uri.path == '/profile' ||

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../auth/session.dart';
+import '../support/support.dart';
 
 final surveyProvider = FutureProvider(
   (ref) => ref.read(apiProvider).request('/surveys/interview'),
@@ -38,6 +39,12 @@ const needLabels = {
   'social': 'Социальная поддержка',
   'financial': 'Денежная поддержка',
   'emergency': 'Экстренная помощь',
+  'safety': 'Безопасность',
+};
+const safetyLabels = {
+  'calm': 'Да, мне безопасно',
+  'unsafe': 'Дома мне небезопасно',
+  'urgent': 'Мне нужна экстренная помощь сейчас',
 };
 const ratingLabels = [
   'Совсем не отвечала',
@@ -86,7 +93,9 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
   final summary = TextEditingController();
   String requestKey = operationKey();
   String? previousPayload, error, lastDraft;
-  bool consent = false, external = false, urgent = false, loading = false;
+  bool consent = false, external = false, loading = false;
+  String? safety;
+  bool get atRisk => safety == 'unsafe' || safety == 'urgent';
   int step = 0;
   @override
   void dispose() {
@@ -118,7 +127,11 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
       'question_focus': focusByTopic,
       'summary': summary.text.trim(),
       'needs': needs.toList(),
-      'answers': {'immediate_threat': urgent},
+      'answers': {
+        'immediate_threat': safety == 'urgent',
+        if (safety == 'calm' || safety == 'unsafe')
+          'unsafe_at_home': safety == 'unsafe',
+      },
       'consent': consent,
       'external_llm_consent': external,
     };
@@ -166,17 +179,20 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                   ),
               data: (data) {
                 final qs = data['questions'] as List;
-                final reviewing = step == qs.length;
-                final id = reviewing ? '' : qs[step]['id'] as String;
+                // Safety comes first, then the questionnaire, then the review.
+                final reviewing = step > qs.length;
+                final question =
+                    step == 0 || reviewing ? null : qs[step - 1] as Map;
+                final id = question?['id'] as String? ?? '';
                 void next() {
                   setState(() {
                     step++;
-                    if (step == qs.length) review();
+                    if (step > qs.length) review();
                   });
-                  if (step < qs.length &&
+                  if (step <= qs.length &&
                       assisted &&
-                      !focusByTopic.containsKey(qs[step]["id"]))
-                    selectQuestion(qs[step]["id"] as String);
+                      !focusByTopic.containsKey(qs[step - 1]["id"]))
+                    selectQuestion(qs[step - 1]["id"] as String);
                 }
 
                 return ListView(
@@ -184,10 +200,54 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                   padding: const EdgeInsets.all(24),
                   children: [
                     LinearProgressIndicator(
-                      value: (step + 1) / (qs.length + 1),
+                      value: (step + 1) / (qs.length + 2),
                     ),
                     const SizedBox(height: 16),
-                    if (!reviewing) ...[
+                    if (step == 0) ...[
+                      Text(data['disclaimer'] as String),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Вам сейчас безопасно?',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const Text(
+                        'Ответ сохранится только вместе с опросом и с вашего согласия. Если вашим аккаунтом может пользоваться кто-то ещё, вопрос лучше пропустить.',
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final e in safetyLabels.entries)
+                            ChoiceChip(
+                              label: Text(e.value),
+                              selected: safety == e.key,
+                              onSelected:
+                                  (v) => setState(
+                                    () => safety = v ? e.key : null,
+                                  ),
+                            ),
+                        ],
+                      ),
+                      if (atRisk) ...[
+                        const Text(
+                          'Позвоните, когда это безопасно. SAYA не вызывает помощь за вас.',
+                        ),
+                        const SafetyContacts(),
+                      ],
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: next,
+                        child: const Text('Дальше'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          safety = null;
+                          next();
+                        },
+                        child: const Text('Пропустить вопрос'),
+                      ),
+                    ] else if (!reviewing) ...[
                       SwitchListTile(
                         title: const Text('Подбирать вопросы с Gemini'),
                         subtitle: const Text(
@@ -211,17 +271,12 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                       if (focusNotice != null) Text(focusNotice!),
 
                       Text(
-                        'Вопрос ${step + 1} из ${qs.length} · ${topicLabels[id]}',
+                        'Вопрос $step из ${qs.length} · ${topicLabels[id]}',
                       ),
-                      if (step == 0)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Text(data['disclaimer'] as String),
-                        ),
                       Text(
-                        (qs[step]['variants'] as Map?)?[focusByTopic[id]]
+                        (question!['variants'] as Map?)?[focusByTopic[id]]
                                 as String? ??
-                            qs[step]['label'] as String,
+                            question['label'] as String,
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       const SizedBox(height: 12),
@@ -268,7 +323,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                       FilledButton(
                         onPressed: choosing ? null : next,
                         child: Text(
-                          step == qs.length - 1 ? 'Проверить ответы' : 'Дальше',
+                          step == qs.length ? 'Проверить ответы' : 'Дальше',
                         ),
                       ),
                       TextButton(
@@ -296,6 +351,12 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                         ),
                         onChanged: (_) => setState(() {}),
                       ),
+                      ListTile(
+                        title: const Text('Безопасность'),
+                        subtitle: Text(safetyLabels[safety] ?? 'Без ответа'),
+                        onTap:
+                            loading ? null : () => setState(() => step = 0),
+                      ),
                       for (final e in qs.indexed)
                         ListTile(
                           title: Text(topicLabels[e.$2['id']]!),
@@ -308,7 +369,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                           onTap:
                               loading
                                   ? null
-                                  : () => setState(() => step = e.$1),
+                                  : () => setState(() => step = e.$1 + 1),
                         ),
                       const Text('Какая помощь сейчас нужна?'),
                       Wrap(
@@ -316,6 +377,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                         children: [
                           for (final e in needLabels.entries)
                             if (e.key != 'emergency' &&
+                                e.key != 'safety' &&
                                 (e.key != 'financial' ||
                                     (ratings['expenses'] ?? 4) <= 1))
                               FilterChip(
@@ -334,17 +396,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                               ),
                         ],
                       ),
-                      CheckboxListTile(
-                        value: urgent,
-                        title: const Text('Мне сейчас нужна экстренная помощь'),
-                        onChanged:
-                            loading ? null : (v) => setState(() => urgent = v!),
-                      ),
-                      if (urgent)
-                        TextButton(
-                          onPressed: () => context.push('/support/emergency'),
-                          child: const Text('Открыть экстренные номера'),
-                        ),
+                      if (atRisk) const SafetyContacts(),
                       CheckboxListTile(
                         value: consent,
                         title: const Text(
@@ -358,7 +410,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                       CheckboxListTile(
                         value: external,
                         title: const Text(
-                          'Разрешаю передать внешней модели оценки, выбранные направления и отметку экстренной помощи для дополнительных рекомендаций. Текст ответов остаётся в SAYA.',
+                          'Разрешаю передать внешней модели оценки, выбранные направления и отметку экстренной помощи для дополнительных рекомендаций. Текст ответов и отметка о небезопасности дома остаются в SAYA.',
                         ),
                         onChanged:
                             loading
@@ -376,7 +428,7 @@ class _SurveyPageState extends ConsumerState<SurveyPage> {
                                         ratings.isNotEmpty ||
                                         summary.text.trim().isNotEmpty ||
                                         needs.isNotEmpty ||
-                                        urgent)
+                                        atRisk)
                                 ? () => submit(data)
                                 : null,
                         child: Text(

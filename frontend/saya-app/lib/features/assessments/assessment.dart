@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'weekly.dart';
 import '../support/appeals.dart';
+import '../support/support.dart';
 import 'package:go_router/go_router.dart';
 import '../surveys/survey.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,6 +69,10 @@ class AssessmentPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 20),
                     Text(data['disclaimer'] as String? ?? ''),
+                    if ((data['directions'] as List? ?? []).any(
+                      (key) => key == 'emergency' || key == 'safety',
+                    ))
+                      const SafetyContacts(),
                     if (data['version'] == 2 &&
                         data['status'] == 'completed') ...[
                       const WeeklyPushButton(),
