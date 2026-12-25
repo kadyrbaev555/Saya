@@ -1,5 +1,5 @@
 FLUTTER ?= flutter
-BACKEND_TARGETS = ./packages/config/... ./contracts/... ./packages/messaging/... ./packages/platform/... ./services/auth-service/... ./services/api-gateway/... ./services/survey-service/... ./services/assessment-service/... ./services/ai-service/...
+BACKEND_TARGETS = ./packages/config/... ./contracts/... ./packages/messaging/... ./packages/platform/... ./services/auth-service/... ./services/api-gateway/... ./services/survey-service/... ./services/support-service/... ./services/assessment-service/... ./services/ai-service/...
 COMPOSE = docker compose --env-file backend/deployments/local/.env -f backend/deployments/local/compose.yaml
 .PHONY: dev-init dev-up dev-down dev-logs backend-test backend-build frontend-test frontend-run
 
@@ -61,6 +61,10 @@ admin-bootstrap:
 	$(COMPOSE) run --rm --no-deps -T migrate sh -c 'cd backend && DATABASE_URL="$$DATABASE_URL" go run ./services/auth-service/cmd/bootstrap-admin'
 assessment-integration:
 	$(COMPOSE) run --rm --no-deps migrate-assessment sh -c 'cd backend && TEST_ASSESSMENT_DATABASE_URL="$$DATABASE_URL" go test -v ./services/assessment-service/internal/adapters'
+
+.PHONY: support-integration
+support-integration:
+	$(COMPOSE) run --rm --no-deps migrate-support sh -c 'cd backend && TEST_SUPPORT_DATABASE_URL="$$DATABASE_URL" go test -v ./services/support-service/internal/adapters'
 
 .PHONY: service-env
 service-env:

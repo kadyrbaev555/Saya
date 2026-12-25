@@ -1,0 +1,31 @@
+syntax="proto3";
+package saya.support.v1;
+option go_package="saya/contracts/support/v1;supportv1";
+service Support {
+  rpc List(ListRequest) returns (OrganizationList);
+  rpc Review(ReviewRequest) returns (Empty);
+}
+message Empty {}
+message ListRequest { string kind=1; string city=2; bool review=3; }
+message Phone { string number=1; string label=2; }
+message Organization {
+  string id=1;
+  string name=2;
+  repeated string kinds=3;
+  // Empty for services that work across the country.
+  string city=4;
+  string address=5;
+  repeated Phone phones=6;
+  string url=7;
+  string hours=8;
+  string conditions=9;
+  string source=10;
+  // Dates are YYYY-MM-DD. An empty value means unknown or not done.
+  string source_date=11;
+  string checked_on=12;
+  string phone_confirmed_on=13;
+  bool stale=14;
+  bool hidden=15;
+}
+message OrganizationList { repeated Organization items=1; }
+message ReviewRequest { string id=1; string action=2; }

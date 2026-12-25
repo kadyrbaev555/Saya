@@ -5,6 +5,7 @@ use (
  ./packages/messaging
  ./packages/platform
  ./services/survey-service
+ ./services/support-service
  ./services/assessment-service
  ./services/ai-service
  ./contracts
