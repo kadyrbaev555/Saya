@@ -103,7 +103,7 @@ func run() error {
 		c.Header("X-Content-Type-Options", "nosniff")
 		c.Header("Referrer-Policy", "no-referrer")
 		limit := int64(16384)
-		if c.Request.URL.Path == "/api/v1/surveys/submissions" {
+		if c.Request.URL.Path == "/api/v1/surveys/submissions" || c.Request.URL.Path == "/api/v1/surveys/interview/signals" {
 			limit = 96 << 10
 		}
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
@@ -315,6 +315,31 @@ func run() error {
 			return
 		}
 		c.JSON(200, gin.H{"focus": v.Focus})
+	})
+	r.GET("/api/v1/surveys/interview/assistant", authenticate, func(c *gin.Context) {
+		v, err := interviewer.Capabilities(c.Request.Context(), &wp.Empty{})
+		if err != nil {
+			fail(c, err)
+			return
+		}
+		c.JSON(200, gin.H{"focus": v.Focus, "signals": v.Signals})
+	})
+	r.POST("/api/v1/surveys/interview/signals", authenticate, func(c *gin.Context) {
+		var body wp.SignalsRequest
+		if c.ShouldBindJSON(&body) != nil {
+			c.Status(400)
+			return
+		}
+		v, err := interviewer.Signals(c.Request.Context(), &body)
+		if err != nil {
+			fail(c, err)
+			return
+		}
+		items := make([]gin.H, 0, len(v.Items))
+		for _, s := range v.Items {
+			items = append(items, gin.H{"topic": s.Topic, "kind": s.Kind, "quote": s.Quote})
+		}
+		c.JSON(200, gin.H{"items": items})
 	})
 	r.GET("/api/v1/surveys/latest", authenticate, func(c *gin.Context) {
 		op, err := survey.Latest(c.Request.Context(), &wp.Owner{UserId: c.GetString("user_id")})

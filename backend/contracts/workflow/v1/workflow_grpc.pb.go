@@ -793,7 +793,9 @@ var Assessment_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	InterviewAssistant_Focus_FullMethodName = "/saya.workflow.v1.InterviewAssistant/Focus"
+	InterviewAssistant_Focus_FullMethodName        = "/saya.workflow.v1.InterviewAssistant/Focus"
+	InterviewAssistant_Capabilities_FullMethodName = "/saya.workflow.v1.InterviewAssistant/Capabilities"
+	InterviewAssistant_Signals_FullMethodName      = "/saya.workflow.v1.InterviewAssistant/Signals"
 )
 
 // InterviewAssistantClient is the client API for InterviewAssistant service.
@@ -801,6 +803,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type InterviewAssistantClient interface {
 	Focus(ctx context.Context, in *FocusRequest, opts ...grpc.CallOption) (*FocusResult, error)
+	Capabilities(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*AssistantCapabilities, error)
+	Signals(ctx context.Context, in *SignalsRequest, opts ...grpc.CallOption) (*SignalsResult, error)
 }
 
 type interviewAssistantClient struct {
@@ -821,11 +825,33 @@ func (c *interviewAssistantClient) Focus(ctx context.Context, in *FocusRequest, 
 	return out, nil
 }
 
+func (c *interviewAssistantClient) Capabilities(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*AssistantCapabilities, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AssistantCapabilities)
+	err := c.cc.Invoke(ctx, InterviewAssistant_Capabilities_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *interviewAssistantClient) Signals(ctx context.Context, in *SignalsRequest, opts ...grpc.CallOption) (*SignalsResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SignalsResult)
+	err := c.cc.Invoke(ctx, InterviewAssistant_Signals_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // InterviewAssistantServer is the server API for InterviewAssistant service.
 // All implementations must embed UnimplementedInterviewAssistantServer
 // for forward compatibility.
 type InterviewAssistantServer interface {
 	Focus(context.Context, *FocusRequest) (*FocusResult, error)
+	Capabilities(context.Context, *Empty) (*AssistantCapabilities, error)
+	Signals(context.Context, *SignalsRequest) (*SignalsResult, error)
 	mustEmbedUnimplementedInterviewAssistantServer()
 }
 
@@ -838,6 +864,12 @@ type UnimplementedInterviewAssistantServer struct{}
 
 func (UnimplementedInterviewAssistantServer) Focus(context.Context, *FocusRequest) (*FocusResult, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Focus not implemented")
+}
+func (UnimplementedInterviewAssistantServer) Capabilities(context.Context, *Empty) (*AssistantCapabilities, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Capabilities not implemented")
+}
+func (UnimplementedInterviewAssistantServer) Signals(context.Context, *SignalsRequest) (*SignalsResult, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Signals not implemented")
 }
 func (UnimplementedInterviewAssistantServer) mustEmbedUnimplementedInterviewAssistantServer() {}
 func (UnimplementedInterviewAssistantServer) testEmbeddedByValue()                            {}
@@ -878,6 +910,42 @@ func _InterviewAssistant_Focus_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _InterviewAssistant_Capabilities_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InterviewAssistantServer).Capabilities(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InterviewAssistant_Capabilities_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InterviewAssistantServer).Capabilities(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _InterviewAssistant_Signals_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignalsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InterviewAssistantServer).Signals(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: InterviewAssistant_Signals_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InterviewAssistantServer).Signals(ctx, req.(*SignalsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // InterviewAssistant_ServiceDesc is the grpc.ServiceDesc for InterviewAssistant service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -888,6 +956,14 @@ var InterviewAssistant_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Focus",
 			Handler:    _InterviewAssistant_Focus_Handler,
+		},
+		{
+			MethodName: "Capabilities",
+			Handler:    _InterviewAssistant_Capabilities_Handler,
+		},
+		{
+			MethodName: "Signals",
+			Handler:    _InterviewAssistant_Signals_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

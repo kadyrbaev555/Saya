@@ -9,7 +9,12 @@ import (
 type FocusProvider interface {
 	Focus(context.Context, string, map[string]int32) (string, error)
 }
-type InterviewAssistant struct{ Provider FocusProvider }
+
+// InterviewAssistant is optional: a missing port means the feature is off.
+type InterviewAssistant struct {
+	Provider FocusProvider
+	Reader   TextReader
+}
 
 var ErrFocusInput = errors.New("invalid interview focus request")
 var ErrFocusUnavailable = errors.New("interview assistant unavailable")

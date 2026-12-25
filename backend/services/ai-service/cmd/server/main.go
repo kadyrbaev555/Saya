@@ -64,6 +64,9 @@ func run() error {
 	assistant := application.InterviewAssistant{}
 	if gemini, ok := provider.(adapters.Gemini); ok {
 		assistant.Provider = gemini
+		if cfg.TextAnalysis {
+			assistant.Reader = gemini
+		}
 	}
 	return platform.Serve(ctx, func(server *grpc.Server) {
 		wp.RegisterInterviewAssistantServer(server, adapters.InterviewServer{Assistant: assistant})

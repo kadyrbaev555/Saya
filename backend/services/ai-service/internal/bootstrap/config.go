@@ -10,6 +10,7 @@ type Config struct {
 	LLMAPIKey         string
 	GeminiAPIKey      string
 	GeminiModel       string
+	TextAnalysis      bool
 }
 
 func LoadConfig() (Config, error) {
@@ -25,6 +26,7 @@ func LoadConfig() (Config, error) {
 		LLMAPIKey:         r.String("LLM_API_KEY", ""),
 		GeminiAPIKey:      r.String("GEMINI_API_KEY", ""),
 		GeminiModel:       r.String("GEMINI_MODEL", ""),
+		TextAnalysis:      r.Bool("TEXT_ANALYSIS_ENABLED", "false"),
 	}
 	switch c.LLMProvider {
 	case "mock":
@@ -36,6 +38,9 @@ func LoadConfig() (Config, error) {
 		c.GeminiModel = r.Required("GEMINI_MODEL")
 	default:
 		r.Invalid("LLM_PROVIDER")
+	}
+	if c.TextAnalysis && c.LLMProvider != "gemini" {
+		r.Invalid("TEXT_ANALYSIS_ENABLED")
 	}
 	return c, r.Err()
 }

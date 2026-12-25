@@ -41,16 +41,16 @@ func (p Gemini) Generate(ctx context.Context, input domain.Input) (domain.Output
 		return output, e
 	}
 	schema := map[string]any{"type": "object", "additionalProperties": false, "required": []string{"recommendations"}, "properties": map[string]any{"recommendations": map[string]any{"type": "array", "minItems": 1, "maxItems": 3, "items": map[string]any{"type": "string", "enum": []string{"review_support_information", "consider_trusted_contact", "choose_safe_device"}}}}}
-	if e = p.structured(ctx, "Select approved information-support recommendation codes from supplied voluntary survey signals. Do not diagnose, assign risk scores, claim certainty, or initiate emergency actions. Return only the JSON schema. Explicit threat rules run separately in the backend.", signals, schema, &output); e != nil {
+	if e = p.structured(ctx, "Select approved information-support recommendation codes from supplied voluntary survey signals. Do not diagnose, assign risk scores, claim certainty, or initiate emergency actions. Return only the JSON schema. Explicit threat rules run separately in the backend.", signals, schema, 512, &output); e != nil {
 		return output, e
 	}
 	return output, output.Validate()
 }
-func (p Gemini) structured(ctx context.Context, instruction string, signals []byte, schema map[string]any, output any) error {
+func (p Gemini) structured(ctx context.Context, instruction string, signals []byte, schema map[string]any, maxTokens int, output any) error {
 	body, e := json.Marshal(map[string]any{
 		"systemInstruction": map[string]any{"parts": []map[string]string{{"text": instruction}}},
 		"contents":          []map[string]any{{"role": "user", "parts": []map[string]string{{"text": string(signals)}}}},
-		"generationConfig":  map[string]any{"responseMimeType": "application/json", "responseJsonSchema": schema, "candidateCount": 1, "maxOutputTokens": 512},
+		"generationConfig":  map[string]any{"responseMimeType": "application/json", "responseJsonSchema": schema, "candidateCount": 1, "maxOutputTokens": maxTokens},
 	})
 	if e != nil {
 		return e
