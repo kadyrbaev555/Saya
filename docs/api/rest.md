@@ -35,3 +35,9 @@ Guest access starts at GET /api/v1/appeals. /mine and /review expose owner and m
 GET /api/v1/surveys/interview?version=3 возвращает saya-week версии 3 с массивом scale: пять описаний для оценок 0–4 каждой темы. Без параметра возвращается версия 2. POST submissions для версии 3 дополнительно принимает urgency (today, week, later), support (true, если есть на кого опереться) и priority (одна из пяти тем). Все поля необязательны, в версии 2 они отклоняются.
 
 GET assessments/{id} и weekly/history возвращают needs, упорядоченные по срочности: topic, level (now, week, plan, supported, unknown), reasons, first_step и direction. В версии 3 percentage равен null.
+
+## Помощник опроса
+
+GET /api/v1/surveys/interview/assistant возвращает focus и signals: доступны ли подбор вопросов и разбор текста на этом сервере. Клиенты скрывают недоступные функции.
+
+POST /api/v1/surveys/interview/signals принимает responses, ratings, urgency и consent=true, возвращает items с topic, kind и quote. Ничего не сохраняет. Ошибки: 400 без согласия или с неверными данными, 503 при выключенной функции или сбое провайдера.

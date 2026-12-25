@@ -860,6 +860,189 @@
           }
         }
       }
+    },
+    "/api/v1/surveys/interview/assistant": {
+      "get": {
+        "summary": "Optional assistant features available on this server",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized"
+          },
+          "503": {
+            "description": "Dependency unavailable"
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "focus",
+                    "signals"
+                  ],
+                  "properties": {
+                    "focus": {
+                      "type": "boolean"
+                    },
+                    "signals": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/surveys/interview/signals": {
+      "post": {
+        "summary": "Suggest missed urgency in unsaved answers with explicit consent; nothing is stored",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "responses",
+                  "consent"
+                ],
+                "properties": {
+                  "responses": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "propertyNames": {
+                      "enum": [
+                        "housing",
+                        "expenses",
+                        "work",
+                        "connection",
+                        "daily",
+                        "priority"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 800
+                    }
+                  },
+                  "ratings": {
+                    "type": "object",
+                    "propertyNames": {
+                      "enum": [
+                        "housing",
+                        "expenses",
+                        "work",
+                        "connection",
+                        "daily"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  },
+                  "urgency": {
+                    "type": "object",
+                    "propertyNames": {
+                      "enum": [
+                        "housing",
+                        "expenses",
+                        "work",
+                        "connection",
+                        "daily"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "enum": [
+                        "today",
+                        "week",
+                        "later"
+                      ]
+                    }
+                  },
+                  "consent": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "503": {
+            "description": "Dependency unavailable"
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 8,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "topic": {
+                            "type": "string",
+                            "enum": [
+                              "housing",
+                              "expenses",
+                              "work",
+                              "connection",
+                              "daily",
+                              "safety"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "today",
+                              "week",
+                              "difficulty",
+                              "danger",
+                              "self_harm"
+                            ]
+                          },
+                          "quote": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

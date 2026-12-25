@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authorized } from "./api";
 import { SafetyContacts, safetyLabels, type Safety } from "./safety";
+import { TextCheck, type TextSignal } from "./signals";
 import "./week.css";
 
 export const topics: Record<string, string> = {
@@ -88,6 +89,19 @@ function Interview({ data }: { data: Questionnaire }) {
   const [worsening, setWorsening] = useState<string[]>([]);
   const [priority, setPriority] = useState("");
   const [focus, setFocus] = useState<Record<string, string>>({});
+  const [assistant, setAssistant] = useState({ focus: false, signals: false });
+  useEffect(() => {
+    const controller = new AbortController();
+    // Both features are optional, so a failure only hides them.
+    authorized<typeof assistant>(
+      "/surveys/interview/assistant",
+      undefined,
+      controller.signal,
+    )
+      .then(setAssistant)
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [assisted, setAssisted] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [notice, setNotice] = useState("");
@@ -181,6 +195,25 @@ function Interview({ data }: { data: Questionnaire }) {
     !!priority ||
     !!summary.trim() ||
     atRisk;
+  // A suggestion disappears once the answers already say the same or more.
+  function marked({ topic, kind }: TextSignal) {
+    if (kind === "danger") return atRisk;
+    if (kind === "difficulty") return detailed(topic);
+    const current = detailed(topic) ? urgency[topic] : undefined;
+    return current === "today" || (kind === "week" && current === "week");
+  }
+  function accept(signal: TextSignal) {
+    const { topic, kind } = signal;
+    if (marked(signal)) return;
+    if (kind === "danger") setSafety("unsafe");
+    // How hard it is remains the person's own answer.
+    else if (kind === "difficulty")
+      setStep(data.questions.findIndex(({ id }) => id === topic) + 1);
+    else {
+      if (!detailed(topic)) setWorsening([...worsening, topic]);
+      setUrgency({ ...urgency, [topic]: kind === "week" ? "week" : "today" });
+    }
+  }
   async function submit() {
     const body = {
       questionnaire_id: data.id,
@@ -272,22 +305,24 @@ function Interview({ data }: { data: Questionnaire }) {
           <p className="eyebrow">
             {step} из {data.questions.length} · {topics[q.id]}
           </p>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={assisted}
-              onChange={(e) => {
-                setAssisted(e.target.checked);
-                setNotice("");
-                if (e.target.checked) void choose(q.id, ratings);
-                else {
-                  focusRequest.current?.abort();
-                  setSelecting(false);
-                }
-              }}
-            />
-            Разрешаю Gemini использовать тему и мои оценки для подбора вопроса
-          </label>
+          {assistant.focus && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={assisted}
+                onChange={(e) => {
+                  setAssisted(e.target.checked);
+                  setNotice("");
+                  if (e.target.checked) void choose(q.id, ratings);
+                  else {
+                    focusRequest.current?.abort();
+                    setSelecting(false);
+                  }
+                }}
+              />
+              Разрешаю Gemini использовать тему и мои оценки для подбора вопроса
+            </label>
+          )}
           {notice && <p role="status">{notice}</p>}
           <h2>{q.variants?.[focus[q.id]] ?? q.label}</h2>
           <label>
@@ -443,6 +478,17 @@ function Interview({ data }: { data: Questionnaire }) {
               </small>
             </button>
           ))}
+          {assistant.signals && Object.keys(answers).length > 0 && (
+            <TextCheck
+              request={{
+                responses: answers,
+                ratings,
+                urgency: details(urgency),
+              }}
+              marked={marked}
+              onAccept={accept}
+            />
+          )}
           <h3>Какая помощь нужна?</h3>
           {Object.entries(directions)
             .filter(
@@ -485,7 +531,8 @@ function Interview({ data }: { data: Questionnaire }) {
             />
             Разрешаю передать внешней модели оценки, выбранные направления и
             отметку экстренной помощи для дополнительных рекомендаций. Текст
-            ответов и отметка о небезопасности дома остаются в SAYA.
+            ответов и отметка о небезопасности дома по этому разрешению не
+            передаются.
           </label>
           {error && <p role="alert">{error}</p>}
           <button

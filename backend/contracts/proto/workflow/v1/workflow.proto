@@ -12,7 +12,11 @@ message PaymentResult {map<string,string> fields=1;}
 message CardNotification {string xml=1;}
 message PaymentAck {string xml=1;}
 service Assessment {rpc BindPayoutCard(OwnedID)returns(CheckoutReply);rpc PayoutCallback(CardNotification)returns(Empty);rpc CardCallback(CardNotification)returns(Empty);rpc Checkout(CheckoutRequest)returns(CheckoutReply);rpc PaymentCallback(PaymentResult)returns(PaymentAck);rpc Appeals(AppealQuery)returns(AppealList);rpc MutateAppeal(AppealChange)returns(Empty);rpc History(HistoryRequest)returns(WeeklyHistory);rpc SetDevice(DeviceRequest)returns(Empty);rpc Get(OwnedID)returns(Result);rpc Input(OwnedID)returns(Submission);rpc Complete(Completion)returns(Empty);}
-service InterviewAssistant {rpc Focus(FocusRequest)returns(FocusResult);}
+service InterviewAssistant {rpc Focus(FocusRequest)returns(FocusResult);rpc Capabilities(Empty)returns(AssistantCapabilities);rpc Signals(SignalsRequest)returns(SignalsResult);}
+message AssistantCapabilities{bool focus=1;bool signals=2;}
+message SignalsRequest{map<string,string> responses=1;map<string,int32> ratings=2;map<string,string> urgency=3;bool consent=4;}
+message TextSignal{string topic=1;string kind=2;string quote=3;}
+message SignalsResult{repeated TextSignal items=1;}
 message FocusRequest{string topic=1;map<string,int32> ratings=2;bool consent=3;}
 message FocusResult{string focus=1;}
 message Empty{}

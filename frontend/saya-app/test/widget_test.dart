@@ -44,6 +44,22 @@ class FakeApi extends Api {
   }) async {
     if (path == '/surveys/latest')
       return {'id': submitted ? 'demo-assessment' : ''};
+    if (path == '/surveys/interview/assistant')
+      return {'focus': true, 'signals': true};
+    if (path == '/surveys/interview/signals') {
+      expect(body, {
+        'responses': {'housing': 'Ищу жильё'},
+        'ratings': {'housing': 1},
+        'urgency': {'housing': 'week'},
+        'consent': true,
+      });
+      return {
+        'items': [
+          {'topic': 'housing', 'kind': 'today', 'quote': 'Ищу жильё'},
+          {'topic': 'work', 'kind': 'week', 'quote': 'жильё'},
+        ],
+      };
+    }
     if (path == '/surveys/interview/focus') {
       expect(body?['consent'], isTrue);
       expect(body!.keys, unorderedEquals(['topic', 'ratings', 'consent']));
@@ -67,7 +83,7 @@ class FakeApi extends Api {
     if (path == '/surveys/submissions') {
       submitted = true;
       expect(body?['ratings'], {'housing': 1});
-      expect(body?['urgency'], {'housing': 'week'});
+      expect(body?['urgency'], {'housing': 'today'});
       expect(body?['support'], {'housing': false});
       expect(body?['priority'], 'housing');
       expect(body?['responses'], {'housing': 'Ищу жильё'});
@@ -262,7 +278,29 @@ void main() {
       find.text('Ненадолго · На этой неделе · Ищу жильё'),
       findsOneWidget,
     );
-    await tester.pumpAndSettle();
+    Future<void> press(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await choose('Проверить текст');
+    expect(find.textContaining('Вы написали'), findsNothing);
+    await press(find.textContaining('Разрешаю один раз передать текст'));
+    await press(find.text('Проверить текст'));
+    expect(find.textContaining('Вы написали'), findsNWidgets(2));
+    await press(find.text('Нет').last);
+    await tester.scrollUntilVisible(
+      find.text('Да, отметить'),
+      -160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await press(find.text('Да, отметить'));
+    expect(
+      find.text('Подсказок больше нет.', skipOffstage: false),
+      findsOneWidget,
+    );
     final consent = find.text(
       'Подтверждаю описание и оценки. Сохранить их и ответы в SAYA.',
     );
