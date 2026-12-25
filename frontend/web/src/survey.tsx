@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authorized } from "./api";
+import { SafetyContacts, safetyLabels, type Safety } from "./safety";
 import "./week.css";
 
 export const topics: Record<string, string> = {
@@ -18,6 +19,7 @@ export const directions: Record<string, string> = {
   social: "Социальная поддержка",
   financial: "Денежная поддержка",
   emergency: "Экстренная помощь",
+  safety: "Безопасность",
 };
 interface Questionnaire {
   id: string;
@@ -79,13 +81,15 @@ function Interview({ data }: { data: Questionnaire }) {
   const [summary, setSummary] = useState("");
   const lastDraft = useRef("");
   const [needs, setNeeds] = useState<string[]>([]);
-  const [urgent, setUrgent] = useState(false);
+  const [safety, setSafety] = useState<Safety>();
   const [consent, setConsent] = useState(false);
   const [external, setExternal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submission = useRef({ payload: "", key: "" });
-  const q = data.questions[step];
+  // Safety comes first, then the questionnaire, then the review.
+  const q = data.questions[step - 1];
+  const atRisk = safety === "unsafe" || safety === "urgent";
   async function choose(topic: string, scores: Record<string, number>) {
     focusRequest.current?.abort();
     const controller = new AbortController();
@@ -112,13 +116,14 @@ function Interview({ data }: { data: Questionnaire }) {
   function next(skip = false) {
     const answers = { ...responses },
       scores = { ...ratings };
-    if (skip) {
+    if (skip && !q) setSafety(undefined);
+    else if (skip) {
       delete answers[q.id];
       delete scores[q.id];
       setResponses(answers);
       setRatings(scores);
     }
-    const nextQuestion = data.questions[step + 1];
+    const nextQuestion = data.questions[step];
     if (!nextQuestion) {
       const draft = Object.entries(answers)
         .filter(([, v]) => v.trim())
@@ -142,7 +147,7 @@ function Interview({ data }: { data: Questionnaire }) {
     Object.keys(answers).length + Object.keys(ratings).length + needs.length >
       0 ||
     !!summary.trim() ||
-    urgent;
+    atRisk;
   async function submit() {
     const body = {
       questionnaire_id: data.id,
@@ -152,7 +157,12 @@ function Interview({ data }: { data: Questionnaire }) {
       question_focus: focus,
       summary: summary.trim(),
       needs,
-      answers: { immediate_threat: urgent },
+      answers: {
+        immediate_threat: safety === "urgent",
+        ...((safety === "calm" || safety === "unsafe") && {
+          unsafe_at_home: safety === "unsafe",
+        }),
+      },
       consent,
       external_llm_consent: external,
     };
@@ -181,14 +191,51 @@ function Interview({ data }: { data: Questionnaire }) {
       <progress
         aria-label="Ход опроса"
         value={step + 1}
-        max={data.questions.length + 1}
+        max={data.questions.length + 2}
       />
-      {q ? (
+      {step === 0 ? (
+        <>
+          <p>{data.disclaimer}</p>
+          <h2>Вам сейчас безопасно?</h2>
+          <p>
+            Ответ сохранится только вместе с опросом и с вашего согласия. Если
+            вашим аккаунтом может пользоваться кто-то ещё, вопрос лучше
+            пропустить.
+          </p>
+          <div className="choices options">
+            {(Object.keys(safetyLabels) as Safety[]).map((key) => (
+              <button
+                key={key}
+                aria-pressed={safety === key}
+                onClick={() => setSafety(safety === key ? undefined : key)}
+              >
+                {safetyLabels[key]}
+              </button>
+            ))}
+          </div>
+          <div aria-live="polite">
+            {atRisk && (
+              <>
+                <p>
+                  Позвоните, когда это безопасно. SAYA не вызывает помощь за
+                  вас.
+                </p>
+                <SafetyContacts />
+              </>
+            )}
+          </div>
+          <button className="primary" onClick={() => next()}>
+            Дальше
+          </button>
+          <button className="text" onClick={() => next(true)}>
+            Пропустить вопрос
+          </button>
+        </>
+      ) : q ? (
         <>
           <p className="eyebrow">
-            {step + 1} из {data.questions.length} · {topics[q.id]}
+            {step} из {data.questions.length} · {topics[q.id]}
           </p>
-          {step === 0 && <p>{data.disclaimer}</p>}
           <label className="check">
             <input
               type="checkbox"
@@ -245,7 +292,7 @@ function Interview({ data }: { data: Questionnaire }) {
             disabled={selecting}
             onClick={() => next()}
           >
-            {step === data.questions.length - 1 ? "Проверить ответы" : "Дальше"}
+            {step === data.questions.length ? "Проверить ответы" : "Дальше"}
           </button>
           <button
             className="text"
@@ -266,8 +313,16 @@ function Interview({ data }: { data: Questionnaire }) {
               onChange={(e) => setSummary(e.target.value)}
             />
           </label>
+          <button className="review" onClick={() => setStep(0)}>
+            Безопасность
+            <small>{safety ? safetyLabels[safety] : "Без ответа"}</small>
+          </button>
           {data.questions.map((v, i) => (
-            <button className="review" key={v.id} onClick={() => setStep(i)}>
+            <button
+              className="review"
+              key={v.id}
+              onClick={() => setStep(i + 1)}
+            >
               {topics[v.id]} ·{" "}
               {ratings[v.id] !== undefined ? ratings[v.id] + "/4" : "—"}
               <small>{answers[v.id] ?? "Без ответа"}</small>
@@ -278,6 +333,7 @@ function Interview({ data }: { data: Questionnaire }) {
             .filter(
               ([k]) =>
                 k !== "emergency" &&
+                k !== "safety" &&
                 (k !== "financial" || (ratings.expenses ?? 4) <= 1),
             )
             .map(([k, label]) => (
@@ -296,19 +352,7 @@ function Interview({ data }: { data: Questionnaire }) {
                 {label}
               </label>
             ))}
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={urgent}
-              onChange={(e) => setUrgent(e.target.checked)}
-            />
-            Мне сейчас нужна экстренная помощь
-          </label>
-          {urgent && (
-            <a href="/support/emergency" target="_blank" rel="noreferrer">
-              Открыть экстренные номера ↗
-            </a>
-          )}
+          {atRisk && <SafetyContacts />}
           <hr />
           <label className="check">
             <input
@@ -326,7 +370,7 @@ function Interview({ data }: { data: Questionnaire }) {
             />
             Разрешаю передать внешней модели оценки, выбранные направления и
             отметку экстренной помощи для дополнительных рекомендаций. Текст
-            ответов остаётся в SAYA.
+            ответов и отметка о небезопасности дома остаются в SAYA.
           </label>
           {error && <p role="alert">{error}</p>}
           <button

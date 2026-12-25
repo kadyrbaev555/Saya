@@ -78,6 +78,7 @@ test("подача, модерация, жалоба и снятие анкет�
   await expect(page).toHaveURL(/\/profile$/);
   await page.getByRole("link", { name: /Пройти опрос/ }).click();
   await page.getByRole("button", { name: "Пропустить вопрос" }).click();
+  await page.getByRole("button", { name: "Пропустить вопрос" }).click();
   await page.getByRole("button", { name: "1", exact: true }).click();
   await page.getByRole("button", { name: "Дальше" }).click();
   for (let i = 0; i < 4; i++)

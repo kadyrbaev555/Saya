@@ -100,3 +100,10 @@
   margin: 16px 0;
   white-space: pre-wrap;
 }
+.choices.options {
+  flex-direction: column;
+  margin: 18px 0;
+}
+.choices.options button {
+  text-align: left;
+}
