@@ -1,9 +1,6 @@
 package domain
 
-import (
-	"errors"
-	"slices"
-)
+import "errors"
 
 var ErrNotFound = errors.New("assessment unavailable")
 var ErrInvalid = errors.New("invalid result")
@@ -19,7 +16,7 @@ type Signal struct {
 	Type                 SourceKind       `json:"type"`
 	SourceVersion        int32            `json:"source_version"`
 	ImmediateThreat      bool             `json:"immediate_threat"`
-	UnsafeAtHome         bool             `json:"unsafe_at_home,omitempty"`
+	UnsafeAtHome         *bool            `json:"unsafe_at_home,omitempty"`
 	InformationRequested bool             `json:"information_requested"`
 	ExternalConsent      bool             `json:"external_consent"`
 }
@@ -28,11 +25,17 @@ type Signal struct {
 // ratings alone. External recommendations may only extend such a result.
 func (s Signal) SelfAssessed() bool { return s.SourceVersion == 2 }
 
+func (s Signal) answers() Answers {
+	return Answers{Ratings: s.Ratings, Needs: s.Needs, ImmediateThreat: s.ImmediateThreat, UnsafeAtHome: s.UnsafeAtHome}
+}
+
 type Result struct {
 	Version         int32            `json:"version,omitempty"`
 	Ratings         map[string]int32 `json:"ratings,omitempty"`
 	Summary         string           `json:"summary,omitempty"`
 	Directions      []string         `json:"directions,omitempty"`
+	Needs           []Need           `json:"needs,omitempty"`
+	RulesVersion    int              `json:"rules_version,omitempty"`
 	Percentage      *int32           `json:"percentage,omitempty"`
 	ID              string           `json:"id"`
 	Status          string           `json:"status"`
@@ -81,19 +84,11 @@ func Build(id, status string, input Signal, codes []string, provider string) Res
 			pct := 5 * sum
 			r.Percentage = &pct
 		}
-		r.Directions = append(r.Directions, input.Needs...)
-		// Finance requires a separately confirmed request. Other practical
-		// resources can be suggested from a low rating in the matching area.
-		for _, match := range []struct{ topic, direction string }{{"housing", "housing"}, {"work", "jobs"}, {"connection", "social"}} {
-			if rating, ok := input.Ratings[match.topic]; ok && rating <= 1 && !slices.Contains(r.Directions, match.direction) {
-				r.Directions = append(r.Directions, match.direction)
-			}
-		}
-		if input.UnsafeAtHome {
-			r.Directions = append([]string{"safety"}, r.Directions...)
-		}
+		answers := input.answers()
+		r.RulesVersion = RulesVersion
+		r.Needs = Evaluate(answers)
+		r.Directions = Directions(answers, r.Needs)
 		if input.ImmediateThreat {
-			r.Directions = append([]string{"emergency"}, r.Directions...)
 			r.Recommendations = append(r.Recommendations, threatAdvice)
 		}
 		for _, code := range codes {
