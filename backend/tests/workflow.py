@@ -48,3 +48,9 @@ code,result=call('/assessments/'+operation['id'],token);assert code==200 and res
 first=result['needs'][0];assert (first['topic'],first['level'],first['direction'])==('housing','now','housing') and len(first['reasons'])==2 and first['first_step'],first
 code,history=call('/weekly/history',token);assert code==200 and history['entries'][0]['needs'][0]['topic']=='housing',history
 print('PASS interview version 3 is opt-in, grades each need and explains it; version 2 stays default')
+signals='/surveys/interview/signals';text={'responses':{'housing':'Неделя обычная, но завтра суд.'}}
+assert call('/surveys/interview/assistant')[0]==401 and call(signals,None,dict(text,consent=True))[0]==401
+code,assistant=call('/surveys/interview/assistant',token);assert code==200 and set(assistant)=={'focus','signals'},assistant
+assert call(signals,token,dict(text,consent=False))[0]==400 and call(signals,token,{'responses':{'other':'x'},'consent':True})[0]==400
+if not assistant['signals']:assert call(signals,token,dict(text,consent=True))[0]==503
+print('PASS text analysis requires login and consent and is off unless the server enables it')
