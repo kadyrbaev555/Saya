@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { authorized } from "./api";
 import { directions, topics } from "./survey";
+import { levels, type Need } from "./needs";
 
 interface Entry {
   id: string;
@@ -10,6 +11,7 @@ interface Entry {
   percentage: number | null;
   ratings: Record<string, number> | null;
   directions: string[] | null;
+  needs: Need[] | null;
 }
 interface Page {
   entries: Entry[];
@@ -83,7 +85,9 @@ export function Weekly({ history = false }: { history?: boolean }) {
           {entries.map((e, i) => {
             const older = entries[i + 1],
               prior =
-                e.version === 2 && older?.version === 2 ? older : undefined;
+                e.version >= 2 && older?.version === e.version
+                  ? older
+                  : undefined;
             const selected = e.directions ?? [],
               old = prior?.directions ?? [];
             const names = (ids: string[]) =>
@@ -107,13 +111,31 @@ export function Weekly({ history = false }: { history?: boolean }) {
                     )}
                   </>
                 )}
-                {Object.entries(e.ratings ?? {}).map(([k, n]) => (
-                  <p key={k}>
-                    {topics[k] ?? k} · {n}/4{" "}
-                    {prior?.ratings?.[k] != null &&
-                      "(" + signed(n - prior.ratings[k]) + ")"}
-                  </p>
-                ))}
+                {e.version === 3 &&
+                  e.needs
+                    ?.filter((n) => n.level !== "unknown")
+                    .map((n) => {
+                      const was = prior?.needs?.find(
+                        (o) => o.topic === n.topic,
+                      )?.level;
+                      return (
+                        <p key={n.topic}>
+                          {topics[n.topic]} · {levels[n.level]}
+                          {was &&
+                            was !== n.level &&
+                            " (было: " + levels[was].toLowerCase() + ")"}
+                        </p>
+                      );
+                    })}
+                {Object.entries(e.version === 3 ? {} : (e.ratings ?? {})).map(
+                  ([k, n]) => (
+                    <p key={k}>
+                      {topics[k] ?? k} · {n}/4{" "}
+                      {prior?.ratings?.[k] != null &&
+                        "(" + signed(n - prior.ratings[k]) + ")"}
+                    </p>
+                  ),
+                )}
                 {selected.length > 0 && <p>Рекомендации · {names(selected)}</p>}
                 {prior && selected.some((k) => !old.includes(k)) && (
                   <p>
