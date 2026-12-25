@@ -1,5 +1,5 @@
 # services
 
-Реализованы Gateway (REST/JWT/middleware), Auth (Argon2id/JWT/rotation/CSRF transport), Survey (версионированный demo и согласие/idempotency), Assessment (типизированный Survey Signal, правила, result/notification persistence), AI (Rabbit consumer, mock и HTTPS adapter).
+Реализованы Gateway (REST/JWT/middleware), Auth (Argon2id/JWT/rotation/CSRF transport), Survey (опрос версий 1–3, согласие, idempotency), Assessment (уровни потребностей по правилам, сравнение недель, отметки о помощи, анкеты, уведомления), AI (Rabbit consumer, подбор вопросов, разбор текста с согласия, адаптеры mock, HTTPS и Gemini).
 
 Support Service хранит каталог организаций в базе saya_support: виды помощи, город, контакты, условия, источник и даты проверок. Карточки публичные, управление доступно роли ADMIN через Gateway. Сервис не получает ответы опросов и данные людей. Реальный кризисный центр не заявлен.

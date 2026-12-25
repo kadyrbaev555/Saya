@@ -1,5 +1,7 @@
 # Инженерный отчёт SAYA v1.3
 
+Отчёт описывает состояние на ноябрь 2026 года, до улучшения оценки, каталога и удаления данных. Текущее состояние — в [current-status.md](current-status.md).
+
 ## 1. Файлы и директории
 
 Созданы backend/services/{api-gateway,auth-service,survey-service,assessment-service,ai-service}, contracts/{proto,auth,workflow,openapi,events}, packages/{messaging,platform}, infrastructure/{docker,rabbitmq,centrifugo}, deployments/local. Redis engine настроен через Compose и конфиг Centrifugo; отдельный пустой каталог не добавлялся. Frontend единый frontend/saya-app с lib/{app,core,features}, web/android/macos runners, pubspec.lock и test. В docs добавлены product/architecture/security/development/api, семь ADR. Корень содержит AGENTS.md, Makefile, README, git/docker ignore; шесть .agents/skills проверены validator.

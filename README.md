@@ -1,6 +1,6 @@
 # SAYA Platform v1.3
 
-Локальная демонстрационная платформа персонализированной поддержки. Реализован сквозной сценарий: добровольный опрос → RabbitMQ → Assessment → Mock LLM → сохранение результата → Centrifugo → веб-клиент React или Flutter. Это не валидированная оценка риска и не действующий кризисный центр. Используйте демонстрационные данные.
+Локальная демонстрационная платформа персонализированной поддержки. Реализован сквозной сценарий: добровольный опрос → RabbitMQ → Assessment → Mock LLM → сохранение результата → Centrifugo → веб-клиент React. Рекомендации определяют детерминированные правила Assessment, внешняя модель необязательна. Это не валидированная оценка риска и не действующий кризисный центр. Используйте демонстрационные данные.
 
 ## Запуск
 
@@ -25,6 +25,9 @@ make backend-test
 make backend-vet
 make backend-build
 make backend-integration
+make survey-integration
+make assessment-integration
+make support-integration
 make api-smoke
 make frontend-test            # TypeScript
 make frontend-integration      # Playwright на production-сборке, требования ниже
@@ -32,7 +35,7 @@ make frontend-build
 make demo-event USER_ID=<uuid> # нейтральное событие для уже подключённого пользователя
 ```
 
-`backend-integration` проверяет реальную БД Auth и RabbitMQ retry/DLQ; дополнительные Assessment integration tests описаны в docs/development/testing.md. External LLM adapter протестирован локальным TLS mock; реальный внешний провайдер не вызывался. Android/macOS runners созданы, но native builds не проверены: отсутствуют Android SDK, полный Xcode и CocoaPods.
+`backend-integration` проверяет реальную БД Auth и RabbitMQ retry/DLQ; остальные три цели проверяют базы Survey, Assessment и Support. External LLM adapter протестирован локальным TLS mock; реальный внешний провайдер не вызывался. Android/macOS runners созданы, но native builds не проверены: отсутствуют Android SDK, полный Xcode и CocoaPods.
 
 ## Структура
 
