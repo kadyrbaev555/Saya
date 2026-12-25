@@ -21,6 +21,7 @@ import (
 	"os/signal"
 	"saya/api-gateway/internal/bootstrap"
 	pb "saya/contracts/auth/v1"
+	sp "saya/contracts/support/v1"
 	wp "saya/contracts/workflow/v1"
 
 	"strconv"
@@ -402,6 +403,12 @@ func run() error {
 		c.JSON(202, gin.H{"id": v.Id, "status": v.Status})
 	})
 	registerAppeals(r, assessment, client, authenticate, fail)
+	supportConn, err := grpc.NewClient(cfg.SupportAddress, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		return err
+	}
+	defer supportConn.Close()
+	registerCatalogue(r, sp.NewSupportClient(supportConn), client, authenticate, fail)
 	r.GET("/api/v1/weekly/history", authenticate, func(c *gin.Context) {
 		v, err := assessment.History(c.Request.Context(), &wp.HistoryRequest{UserId: c.GetString("user_id"), BeforeId: c.Query("before")})
 		if err != nil {

@@ -8,6 +8,7 @@ type Config struct {
 	SurveyAddress     string
 	AssessmentAddress string
 	AIAddress         string
+	SupportAddress    string
 	JWTPublic         string
 	JWTKid            string
 	JWTPublicKeys     string
@@ -27,6 +28,7 @@ func LoadConfig() (Config, error) {
 		SurveyAddress:     r.Address("SURVEY_ADDRESS", "survey:9000"),
 		AssessmentAddress: r.Address("ASSESSMENT_ADDRESS", "assessment:9000"),
 		AIAddress:         r.Address("AI_ADDRESS", "ai:9000"),
+		SupportAddress:    r.Address("SUPPORT_ADDRESS", "support:9000"),
 		JWTPublic:         r.Key("JWT_PUBLIC"),
 		JWTKid:            r.String("JWT_KID", "local-1"),
 		JWTPublicKeys:     r.String("JWT_PUBLIC_KEYS", ""),
