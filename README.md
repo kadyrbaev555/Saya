@@ -36,7 +36,7 @@ make demo-event USER_ID=<uuid> # нейтральное событие для у
 
 ## Структура
 
-- `backend/services`: независимые модули Gateway, Auth, Survey, Assessment, AI.
+- `backend/services`: независимые модули Gateway, Auth, Survey, Assessment, AI, Support.
 - `backend/contracts`: Protobuf/generated Go, OpenAPI и JSON event schemas; `backend/go.work` связывает модули.
 - `backend/packages`: технические messaging/runtime/outbox adapters.
 - `backend/infrastructure`: Docker/Centrifugo/RabbitMQ; Compose в `backend/deployments/local/compose.yaml`.
@@ -44,7 +44,7 @@ make demo-event USER_ID=<uuid> # нейтральное событие для у
 - `frontend/saya-app` — прежний Flutter-клиент. Он заморожен и будет удалён после переноса веб-версии на iOS и Android.
 - `docs`, `AGENTS.md`, `.agents/skills`: архитектура, ADR, безопасность и правила продолжения.
 
-Support Service задокументирован как будущий каталог, код пустого сервиса не создаётся. Нет камеры, биометрии, диагнозов, произвольного risk score, автоматических экстренных действий или передачи данных третьим лицам без согласия.
+Support Service хранит [каталог помощи](docs/product/support-catalogue.md). Нет камеры, биометрии, диагнозов, произвольного risk score, автоматических экстренных действий или передачи данных третьим лицам без согласия.
 
 [Инженерный отчёт](docs/development/completion-report.md) · [Фактический статус](docs/development/current-status.md) · [Установка](docs/development/setup.md) · [Архитектура](docs/architecture/overview.md) · [REST](docs/api/rest.md) · [LLM](docs/api/llm.md)
 
@@ -53,6 +53,7 @@ Support Service задокументирован как будущий ката�
 ### Env по сервисам
 Каждый сервер использует `backend/services/<service>/.env` и `internal/bootstrap/config.go`.
 Для существующей установки выполните `make service-env`, затем `make dev-up`.
+Команда добавляет и новые настройки: для Support Service нужен `SUPPORT_DB_PASSWORD`.
 Новая установка: `make dev-init` создаёт все файлы автоматически.
 Настройки Gemini находятся в `backend/services/ai-service/.env`.
 Приоритет окружения, ENV_FILE и правила ротации описаны в [setup](docs/development/setup.md).

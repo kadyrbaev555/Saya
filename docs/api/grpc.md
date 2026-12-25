@@ -7,3 +7,5 @@ backend/contracts/proto/auth/v1/auth.proto — Auth StartRegistration/ConfirmReg
 Assessment.History returns completed assessments for the authenticated owner and the weekly deadline. Assessment.SetOutcome stores the report of that owner on suggested help. Assessment.SetDevice registers or removes an Android installation for that owner. Gateway supplies the owner from the authenticated session.
 
 Assessment exposes Appeals, MutateAppeal, Checkout, BindPayoutCard, CardCallback, PaymentCallback and PayoutCallback. Owner identity and moderator privileges are supplied by Gateway after authentication. The service checks current recommendation, ownership and payment signatures.
+
+Support exposes List and Review from backend/contracts/proto/support/v1/support.proto. Gateway checks the ADMIN role before a review request.
