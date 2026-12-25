@@ -128,6 +128,11 @@ export const api = {
     access = "";
     csrf = "";
   },
+  async deleteAccount(password: string) {
+    await authorized<void>("/users/me/delete", { password });
+    access = "";
+    csrf = "";
+  },
   // Best effort for a page that is about to close: a single request that may
   // outlive the document and needs no response.
   leave() {

@@ -25,6 +25,48 @@ const date = (seconds: number) =>
     timeStyle: "short",
   });
 const signed = (n: number) => (n > 0 ? "+" + n : String(n));
+function DeleteEntry({ id, onDeleted }: { id: string; onDeleted: () => void }) {
+  const [asked, setAsked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function remove() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await authorized<void>(
+        "/assessments/" + encodeURIComponent(id) + "/delete",
+        {},
+      );
+      onDeleted();
+    } catch {
+      setFailed(true);
+      setBusy(false);
+    }
+  }
+  if (!asked)
+    return (
+      <button className="text" onClick={() => setAsked(true)}>
+        Удалить
+      </button>
+    );
+  return (
+    <div role="group" aria-label="Удаление опроса">
+      <p>
+        Удалить ответы и результат? Вернуть их не получится. Анкета, созданная
+        по этому опросу, тоже удалится.
+      </p>
+      {failed && <p role="alert">Не удалось удалить. Попробуйте ещё раз.</p>}
+      <div className="choices wrap">
+        <button disabled={busy} onClick={remove}>
+          Да, удалить
+        </button>
+        <button disabled={busy} onClick={() => setAsked(false)}>
+          Отмена
+        </button>
+      </div>
+    </div>
+  );
+}
 export function Weekly({ history = false }: { history?: boolean }) {
   const [pages, setPages] = useState<Page[]>([]);
   const [cursor, setCursor] = useState("");
@@ -166,6 +208,14 @@ export function Weekly({ history = false }: { history?: boolean }) {
                 <Link to={"/assessment/" + encodeURIComponent(e.id)}>
                   Открыть результат
                 </Link>
+                <DeleteEntry
+                  id={e.id}
+                  onDeleted={() => {
+                    setPages([]);
+                    setCursor("");
+                    retry(attempt + 1);
+                  }}
+                />
               </article>
             );
           })}

@@ -521,7 +521,8 @@ function Interview({ data }: { data: Questionnaire }) {
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
             />
-            Подтверждаю описание и оценки. Разрешаю сохранить ответы в SAYA.
+            Подтверждаю описание и оценки. Разрешаю сохранить ответы в SAYA на
+            год. Удалить их можно раньше в профиле.
           </label>
           <label className="check">
             <input
