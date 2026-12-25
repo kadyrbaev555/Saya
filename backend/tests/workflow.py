@@ -35,6 +35,6 @@ assert call('/surveys/submissions',token,dict(weekly,answers={'unknown':True}))[
 code,operation=call('/surveys/submissions',token,weekly);assert code==202,code
 code,result=call('/assessments/'+operation['id'],token);assert code==200,code
 assert result['status']=='completed' and result['provider']=='self-report',result
-assert result['directions']==['emergency','safety','jobs','housing'],result
+assert result['directions']==['emergency','safety','housing','jobs'],result
 assert call('/assessments/'+operation['id'],other)[0]==404
 print('PASS weekly self-assessment is complete on the first read and puts safety first')

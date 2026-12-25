@@ -38,6 +38,9 @@ func checkSelfAssessment(t *testing.T, r Repository) {
 		t.Fatal(e)
 	}
 	expect(local, user, "completed", domain.SelfReport, 0)
+	if v, e := r.Get(ctx, local, user); e != nil || v.RulesVersion != domain.RulesVersion || len(v.Needs) != 6 || v.Needs[0].Topic != "housing" || v.Needs[0].Level != domain.LevelNow {
+		t.Fatalf("needs were not stored: %+v %v", v, e)
+	}
 	if jobs(local) != 0 {
 		t.Fatal("AI job queued without external consent")
 	}

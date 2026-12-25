@@ -21,7 +21,11 @@ func (s Source) Fetch(c context.Context, id, user string) (domain.Signal, error)
 		}
 		return domain.Signal{}, e
 	}
-	return domain.Signal{Ratings: v.Ratings, Summary: v.Summary, Needs: v.Needs, Type: "survey", SourceVersion: v.Version, ImmediateThreat: v.Answers["immediate_threat"], UnsafeAtHome: v.Answers["unsafe_at_home"], InformationRequested: v.Answers["information_requested"], ExternalConsent: v.ExternalLlmConsent}, nil
+	var unsafe *bool
+	if answer, ok := v.Answers["unsafe_at_home"]; ok {
+		unsafe = &answer
+	}
+	return domain.Signal{Ratings: v.Ratings, Summary: v.Summary, Needs: v.Needs, Type: "survey", SourceVersion: v.Version, ImmediateThreat: v.Answers["immediate_threat"], UnsafeAtHome: unsafe, InformationRequested: v.Answers["information_requested"], ExternalConsent: v.ExternalLlmConsent}, nil
 }
 
 type Server struct {
