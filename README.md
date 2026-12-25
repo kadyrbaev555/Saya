@@ -41,7 +41,7 @@ make demo-event USER_ID=<uuid> # нейтральное событие для у
 - `backend/packages`: технические messaging/runtime/outbox adapters.
 - `backend/infrastructure`: Docker/Centrifugo/RabbitMQ; Compose в `backend/deployments/local/compose.yaml`.
 - `frontend/web` — основной веб-клиент на React, TypeScript и Vite.
-- `frontend/saya-app` — Flutter-клиент для мобильной и настольной разработки.
+- `frontend/saya-app` — прежний Flutter-клиент. Он заморожен и будет удалён после переноса веб-версии на iOS и Android.
 - `docs`, `AGENTS.md`, `.agents/skills`: архитектура, ADR, безопасность и правила продолжения.
 
 Support Service задокументирован как будущий каталог, код пустого сервиса не создаётся. Нет камеры, биометрии, диагнозов, произвольного risk score, автоматических экстренных действий или передачи данных третьим лицам без согласия.
@@ -63,4 +63,4 @@ Support Service задокументирован как будущий ката�
 
 Браузерные тесты запускаются командой `make frontend-integration`. Они собирают сайт и поднимают preview на свободном порте. Нужны работающие Go-сервисы и тестовый SMTP-приёмник Mailpit. Перед первым запуском выполните `npx playwright install chromium` в `frontend/web/`. Для полного прогона задайте учётные данные тестового модератора. Настройки стенда и браузера описаны в [инструкции по тестированию](docs/development/testing.md).
 
-Flutter доступен в `frontend/saya-app/`. Команды `make frontend-android`, `make frontend-macos`, `make flutter-test` и `make flutter-integration` используют Flutter SDK.
+Flutter-клиент в `frontend/saya-app/` новых функций не получает. Команды `make frontend-android`, `make frontend-macos`, `make flutter-test` и `make flutter-integration` используют Flutter SDK.
