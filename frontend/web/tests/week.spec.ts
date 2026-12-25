@@ -13,7 +13,7 @@ test("опрос без внешнего ИИ, восстановление ре
   await page.getByRole("link", { name: /Пройти опрос/ }).click();
   await page.getByRole("button", { name: "Пропустить вопрос" }).click();
   await page.getByLabel("Ваш ответ").fill("Демонстрационный ответ");
-  await page.getByRole("button", { name: "0", exact: true }).click();
+  await page.getByRole("button", { name: "Ночевать негде" }).click();
   await page.getByRole("button", { name: "Дальше" }).click();
   for (let i = 0; i < 5; i++)
     await page.getByRole("button", { name: "Пропустить вопрос" }).click();
@@ -28,20 +28,25 @@ test("опрос без внешнего ИИ, восстановление ре
   const payload = (await submitted).postDataJSON();
   expect(payload.external_llm_consent).toBe(false);
   expect(payload.ratings).toEqual({ housing: 0 });
+  expect(payload.version).toBe(3);
   expect(payload.answers).toEqual({ immediate_threat: false });
   expect(focusCalls).toBe(0);
   await expect(
     page.getByRole("heading", { name: "Результат готов" }),
   ).toBeVisible({ timeout: 30000 });
   await page.reload();
-  await expect(page.getByText("Жильё · 0/4")).toBeVisible();
-  await expect(page.getByText(/Общий процент появится/)).toBeVisible();
+  const housing = page.getByRole("article").filter({ hasText: "Жильё" });
+  await expect(housing.getByText("Нужно сейчас")).toBeVisible();
+  await housing.getByText("Почему так").click();
+  await expect(
+    housing.getByText("Вы выбрали самую низкую оценку"),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Жильё", exact: true }).click();
   await expect(page.getByLabel("Район")).toBeVisible();
   await page.getByRole("link", { name: /На главную/ }).click();
   await page.getByRole("link", { name: "История по неделям" }).click();
   await page.getByRole("link", { name: "Открыть результат" }).click();
-  await expect(page.getByText("Жильё · 0/4")).toBeVisible();
+  await expect(page.getByText("Нужно сейчас")).toBeVisible();
 
   // Hold REST in pending state so a fast local worker cannot finish before subscription.
   const id = page.url().split("/").pop();

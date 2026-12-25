@@ -3,8 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { assessmentChannel } from "./realtime";
 import { Weekly } from "./history";
 import { ApiError, authorized } from "./api";
-import { topics, directions } from "./survey";
-import { AppealEditor } from "./appeals";
+import { topics } from "./survey";
+import { Direction, mainNeeds, Needs, type Need } from "./needs";
 import { SafetyContacts } from "./safety";
 
 interface Result {
@@ -14,6 +14,7 @@ interface Result {
   ratings: Record<string, number> | null;
   percentage: number | null;
   directions: string[] | null;
+  needs: Need[] | null;
   recommendations: string[] | null;
   disclaimer: string;
   provider: string;
@@ -160,6 +161,17 @@ function ResultPage({ id, owner }: { id: string; owner: string }) {
       client.disconnect();
     };
   }, [owner, id, attempt]);
+  const summary = result?.summary ?? "";
+  // Version 3 links each main need to its help, and safety has its own block.
+  const shown =
+    result?.version === 3
+      ? [
+          "emergency",
+          "safety",
+          ...mainNeeds(result.needs ?? []).map((n) => n.direction),
+        ]
+      : [];
+  const others = (result?.directions ?? []).filter((k) => !shown.includes(k));
   return (
     <section className="week">
       <Link to="/profile">← В профиль</Link>
@@ -192,40 +204,45 @@ function ResultPage({ id, owner }: { id: string; owner: string }) {
               <SafetyContacts />
             </>
           )}
-          {result.status === "completed" && result.version === 2 && (
+          {result.status === "completed" && [2, 3].includes(result.version) && (
             <>
-              <h2>
-                {result.percentage != null
-                  ? "Моя оценка недели — " + result.percentage + "%"
-                  : "Мои оценки"}
-              </h2>
-              <p>
-                {result.percentage == null
-                  ? "Общий процент появится при заполнении всех пяти оценок."
-                  : "Сумма пяти оценок из 20 возможных в процентах."}
-              </p>
-              {Object.entries(result.ratings ?? {}).map(([key, value]) => (
-                <p key={key}>
-                  {topics[key]} · {value}/4
-                </p>
-              ))}
-              {result.summary && <blockquote>{result.summary}</blockquote>}
-              {!!result.directions?.length && (
+              {result.version === 3 ? (
+                <Needs
+                  needs={result.needs ?? []}
+                  assessment={id}
+                  summary={summary}
+                />
+              ) : (
                 <>
-                  <h2>Направления поддержки</h2>
+                  <h2>
+                    {result.percentage != null
+                      ? "Моя оценка недели — " + result.percentage + "%"
+                      : "Мои оценки"}
+                  </h2>
+                  <p>
+                    {result.percentage == null
+                      ? "Общий процент появится при заполнении всех пяти оценок."
+                      : "Сумма пяти оценок из 20 возможных в процентах."}
+                  </p>
+                  {Object.entries(result.ratings ?? {}).map(([key, value]) => (
+                    <p key={key}>
+                      {topics[key]} · {value}/4
+                    </p>
+                  ))}
+                </>
+              )}
+              {result.summary && <blockquote>{result.summary}</blockquote>}
+              {others.length > 0 && (
+                <>
+                  <h2>
+                    {result.version === 3
+                      ? "Куда ещё обратиться"
+                      : "Направления поддержки"}
+                  </h2>
                   <ul>
-                    {result.directions.map((key) => (
+                    {others.map((key) => (
                       <li key={key}>
-                        {key === "financial" ? (
-                          <AppealEditor
-                            assessment={id}
-                            summary={result.summary ?? ""}
-                          />
-                        ) : Object.hasOwn(directions, key) ? (
-                          <Link to={"/support/" + key}>{directions[key]}</Link>
-                        ) : (
-                          (directions[key] ?? key)
-                        )}
+                        <Direction id={key} assessment={id} summary={summary} />
                       </li>
                     ))}
                   </ul>

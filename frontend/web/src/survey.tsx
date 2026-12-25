@@ -11,6 +11,7 @@ export const topics: Record<string, string> = {
   connection: "Общение",
   daily: "Повседневные дела",
   priority: "Приоритет",
+  safety: "Безопасность",
 };
 export const directions: Record<string, string> = {
   housing: "Жильё",
@@ -21,6 +22,11 @@ export const directions: Record<string, string> = {
   emergency: "Экстренная помощь",
   safety: "Безопасность",
 };
+const urgencies: Record<string, string> = {
+  today: "Сегодня",
+  week: "На этой неделе",
+  later: "Может подождать",
+};
 interface Questionnaire {
   id: string;
   version: number;
@@ -29,6 +35,7 @@ interface Questionnaire {
     id: string;
     label: string;
     variants: Record<string, string> | null;
+    scale: string[] | null;
   }[];
 }
 
@@ -40,7 +47,7 @@ export function Survey() {
     const controller = new AbortController();
     setError(false);
     authorized<Questionnaire>(
-      "/surveys/interview",
+      "/surveys/interview?version=3",
       undefined,
       controller.signal,
     )
@@ -70,8 +77,16 @@ export function Survey() {
 function Interview({ data }: { data: Questionnaire }) {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [step]);
   const [responses, setResponses] = useState<Record<string, string>>({});
   const [ratings, setRatings] = useState<Record<string, number>>({});
+  const [urgency, setUrgency] = useState<Record<string, string>>({});
+  const [support, setSupport] = useState<Record<string, boolean>>({});
+  // Topics that are fine now but may get worse soon.
+  const [worsening, setWorsening] = useState<string[]>([]);
+  const [priority, setPriority] = useState("");
   const [focus, setFocus] = useState<Record<string, string>>({});
   const [assisted, setAssisted] = useState(false);
   const [selecting, setSelecting] = useState(false);
@@ -90,6 +105,18 @@ function Interview({ data }: { data: Questionnaire }) {
   // Safety comes first, then the questionnaire, then the review.
   const q = data.questions[step - 1];
   const atRisk = safety === "unsafe" || safety === "urgent";
+  const detailed = (topic: string) =>
+    (ratings[topic] ?? 4) <= 2 || worsening.includes(topic);
+  // Details of a topic that is no longer difficult are not submitted.
+  function details<T>(values: Record<string, T>) {
+    return Object.fromEntries(
+      Object.entries(values).filter(([topic]) => detailed(topic)),
+    );
+  }
+  function toggle<T>(values: Record<string, T>, topic: string, value: T) {
+    const { [topic]: previous, ...rest } = values;
+    return previous === value ? rest : { ...rest, [topic]: value };
+  }
   async function choose(topic: string, scores: Record<string, number>) {
     focusRequest.current?.abort();
     const controller = new AbortController();
@@ -122,6 +149,8 @@ function Interview({ data }: { data: Questionnaire }) {
       delete scores[q.id];
       setResponses(answers);
       setRatings(scores);
+      setWorsening(worsening.filter((topic) => topic !== q.id));
+      if (q.id === "priority") setPriority("");
     }
     const nextQuestion = data.questions[step];
     if (!nextQuestion) {
@@ -144,8 +173,12 @@ function Interview({ data }: { data: Questionnaire }) {
       .filter(([, v]) => v),
   );
   const hasContent =
-    Object.keys(answers).length + Object.keys(ratings).length + needs.length >
+    Object.keys(answers).length +
+      Object.keys(ratings).length +
+      Object.keys(details(urgency)).length +
+      needs.length >
       0 ||
+    !!priority ||
     !!summary.trim() ||
     atRisk;
   async function submit() {
@@ -154,6 +187,9 @@ function Interview({ data }: { data: Questionnaire }) {
       version: data.version,
       responses: answers,
       ratings,
+      urgency: details(urgency),
+      support: details(support),
+      priority,
       question_focus: focus,
       summary: summary.trim(),
       needs,
@@ -265,28 +301,99 @@ function Interview({ data }: { data: Questionnaire }) {
               }
             />
           </label>
-          {q.id !== "priority" && (
+          {q.id === "priority" ? (
             <fieldset disabled={selecting}>
-              <legend>Насколько ситуация отвечала вашим потребностям?</legend>
-              <div className="choices">
-                {[0, 1, 2, 3, 4].map((n) => (
-                  <button
-                    key={n}
-                    aria-pressed={ratings[q.id] === n}
-                    onClick={() => {
-                      const scores = { ...ratings };
-                      if (scores[q.id] === n) delete scores[q.id];
-                      else scores[q.id] = n;
-                      setRatings(scores);
-                    }}
-                  >
-                    {n}
-                  </button>
-                ))}
+              <legend>Что важнее решить первым?</legend>
+              <div className="choices options">
+                {data.questions
+                  .filter(({ id }) => id !== "priority")
+                  .map(({ id }) => (
+                    <button
+                      key={id}
+                      aria-pressed={priority === id}
+                      onClick={() => setPriority(priority === id ? "" : id)}
+                    >
+                      {topics[id]}
+                    </button>
+                  ))}
               </div>
-              <small>0 — совсем не отвечала · 4 — полностью</small>
             </fieldset>
+          ) : (
+            <>
+              <fieldset disabled={selecting}>
+                <legend>Что ближе к вашей ситуации?</legend>
+                <div className="choices options">
+                  {q.scale?.map((label, n) => (
+                    <button
+                      key={n}
+                      aria-pressed={ratings[q.id] === n}
+                      onClick={() => setRatings(toggle(ratings, q.id, n))}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              {(ratings[q.id] ?? 4) > 2 && (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    disabled={selecting}
+                    checked={worsening.includes(q.id)}
+                    onChange={(e) =>
+                      setWorsening(
+                        e.target.checked
+                          ? [...worsening, q.id]
+                          : worsening.filter((topic) => topic !== q.id),
+                      )
+                    }
+                  />
+                  В ближайшие дни может стать хуже
+                </label>
+              )}
+              {detailed(q.id) && (
+                <>
+                  <fieldset disabled={selecting}>
+                    <legend>Когда это нужно решить?</legend>
+                    <div className="choices wrap">
+                      {Object.entries(urgencies).map(([key, label]) => (
+                        <button
+                          key={key}
+                          aria-pressed={urgency[q.id] === key}
+                          onClick={() => setUrgency(toggle(urgency, q.id, key))}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <fieldset disabled={selecting}>
+                    <legend>Есть ли на кого опереться?</legend>
+                    <div className="choices wrap">
+                      {[true, false].map((value) => (
+                        <button
+                          key={String(value)}
+                          aria-pressed={support[q.id] === value}
+                          onClick={() =>
+                            setSupport(toggle(support, q.id, value))
+                          }
+                        >
+                          {value ? "Есть" : "Нет"}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                </>
+              )}
+            </>
           )}
+          <details>
+            <summary>Тяжело прямо сейчас?</summary>
+            <p>
+              SAYA не читает ответы в реальном времени. Можно сразу позвонить.
+            </p>
+            <SafetyContacts />
+          </details>
           <button
             className="primary"
             disabled={selecting}
@@ -323,9 +430,17 @@ function Interview({ data }: { data: Questionnaire }) {
               key={v.id}
               onClick={() => setStep(i + 1)}
             >
-              {topics[v.id]} ·{" "}
-              {ratings[v.id] !== undefined ? ratings[v.id] + "/4" : "—"}
-              <small>{answers[v.id] ?? "Без ответа"}</small>
+              {topics[v.id]}
+              <small>
+                {[
+                  v.scale?.[ratings[v.id]],
+                  v.id === "priority" && topics[priority],
+                  detailed(v.id) && urgencies[urgency[v.id]],
+                  answers[v.id],
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "Без ответа"}
+              </small>
             </button>
           ))}
           <h3>Какая помощь нужна?</h3>

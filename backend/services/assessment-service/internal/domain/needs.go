@@ -4,7 +4,9 @@ import "slices"
 
 // RulesVersion identifies the rules stored with every result. Change it with
 // any rule so that results from different rules are never compared silently.
-const RulesVersion = 1
+//
+// 1: ratings, requests, safety and urgency. 2: the chosen priority leads its level.
+const RulesVersion = 2
 
 type Level string
 
@@ -39,6 +41,7 @@ type Answers struct {
 	UnsafeAtHome    *bool              `json:"unsafe_at_home"`
 	Urgency         map[string]Urgency `json:"urgency"`
 	Support         map[string]bool    `json:"support"`
+	Priority        string             `json:"priority"`
 }
 
 const topicSafety = "safety"
@@ -72,7 +75,8 @@ func (l Level) raise(to Level) Level {
 }
 
 // Evaluate grades every topic on its own, so a critical need is never averaged
-// away. The result is ordered by level, then by request, rating and precedence.
+// away. The result is ordered by level, then by the chosen priority, request,
+// rating and precedence.
 func Evaluate(a Answers) []Need {
 	needs := []Need{safetyNeed(a)}
 	requested := map[string]bool{}
@@ -90,6 +94,12 @@ func Evaluate(a Answers) []Need {
 			return -1
 		}
 		if y.Topic == topicSafety {
+			return 1
+		}
+		if (x.Topic == a.Priority) != (y.Topic == a.Priority) {
+			if x.Topic == a.Priority {
+				return -1
+			}
 			return 1
 		}
 		if requested[x.Topic] != requested[y.Topic] {
@@ -196,9 +206,6 @@ func Directions(a Answers, needs []Need) []string {
 			}
 		}
 		if n.Level != LevelNow && n.Level != LevelWeek {
-			continue
-		}
-		if n.Topic == "expenses" && slices.Contains(a.Needs, "financial") {
 			continue
 		}
 		for _, t := range topics {

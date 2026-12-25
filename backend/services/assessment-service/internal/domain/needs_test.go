@@ -226,7 +226,47 @@ func TestDirectionsKeepFinancialHelpExplicit(t *testing.T) {
 		t.Fatal("unexpected directions", d)
 	}
 	a.Needs = []string{"jobs", "financial"}
-	if d := Directions(a, Evaluate(a)); !slices.Equal(d, []string{"financial", "psychologist", "jobs"}) {
+	if d := Directions(a, Evaluate(a)); !slices.Equal(d, []string{"financial", "social", "psychologist", "jobs"}) {
 		t.Fatal("unexpected directions", d)
+	}
+}
+
+func TestPriorityLeadsItsLevelOnly(t *testing.T) {
+	a := Answers{Ratings: map[string]int32{"housing": 0, "daily": 1, "work": 1}, Priority: "work"}
+	needs := Evaluate(a)
+	if needs[0].Topic != "housing" || needs[1].Topic != "work" || needs[2].Topic != "daily" {
+		t.Fatalf("unexpected order: %+v", needs)
+	}
+}
+
+func TestVersion3ResultIsExplained(t *testing.T) {
+	in := Signal{SourceVersion: 3, Ratings: map[string]int32{"housing": 1, "expenses": 1, "work": 2, "connection": 4, "daily": 4}, Needs: []string{"financial"}, Urgency: map[string]Urgency{"housing": UrgencyToday}, Support: map[string]bool{"housing": false}}
+	r := Build("id", "completed", in, nil, SelfReport)
+	if r.Version != 3 || r.Percentage != nil || len(r.Needs) != 6 {
+		t.Fatalf("unexpected result: %+v", r)
+	}
+	x := r.Explain(r.Needs[0])
+	if r.Needs[0].Topic != "housing" || len(x.Reasons) != 3 || x.FirstStep == "" || x.Direction != "housing" {
+		t.Fatalf("housing is not explained: %+v", x)
+	}
+	if x = r.Explain(r.Needs[1]); x.Direction != "financial" {
+		t.Fatalf("requested help is not offered: %+v", x)
+	}
+	for _, n := range r.Needs[3:] {
+		if x = r.Explain(n); x.FirstStep != "" || x.Direction != "" {
+			t.Fatalf("needless action: %+v", n)
+		}
+	}
+}
+
+func TestEveryReasonAndStepHasText(t *testing.T) {
+	for _, v := range loadVignettes(t) {
+		r := Result{Needs: Evaluate(v.Answers)}
+		for _, n := range r.Needs {
+			x := r.Explain(n)
+			if len(x.Reasons) != len(n.Reasons) || (n.Level.rank() <= LevelPlan.rank()) != (x.FirstStep != "") {
+				t.Fatalf("vignette %d: %+v %+v", v.ID, n, x)
+			}
+		}
 	}
 }

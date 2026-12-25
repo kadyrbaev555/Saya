@@ -107,3 +107,24 @@
 .choices.options button {
   text-align: left;
 }
+.choices.wrap {
+  flex-wrap: wrap;
+}
+.week summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: #215641;
+  font-weight: 600;
+}
+.history-entry.need {
+  border-left: 5px solid #85a78c;
+}
+.history-entry.need.now {
+  border-left-color: #93372e;
+}
+.history-entry.need.week {
+  border-left-color: #b98028;
+}
+.need h3 {
+  margin: 0 0 6px;
+}

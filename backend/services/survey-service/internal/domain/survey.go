@@ -11,6 +11,9 @@ type Submission struct {
 	Ratings         map[string]int32  `json:"ratings,omitempty"`
 	Summary         string            `json:"summary,omitempty"`
 	Needs           []string          `json:"needs,omitempty"`
+	Urgency         map[string]string `json:"urgency,omitempty"`
+	Support         map[string]bool   `json:"support,omitempty"`
+	Priority        string            `json:"priority,omitempty"`
 	UserID          string            `json:"user_id"`
 	QuestionnaireID string            `json:"questionnaire_id"`
 	Version         int32             `json:"version"`

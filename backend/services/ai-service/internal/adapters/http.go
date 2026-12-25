@@ -29,7 +29,7 @@ func (p HTTPProvider) Generate(ctx context.Context, input domain.Input) (domain.
 		return output, errors.New("LLM endpoint must be HTTPS")
 	}
 	version := int32(1)
-	if input.Version == 2 {
+	if input.Version >= 2 {
 		version = 2
 	}
 	body, e := json.Marshal(map[string]any{"version": version, "demonstration": version == 1, "input": input, "allowed_recommendations": []string{"review_support_information", "consider_trusted_contact", "choose_safe_device"}, "instructions": "Return only JSON recommendations using allowed codes. No diagnosis, risk score, or emergency actions."})

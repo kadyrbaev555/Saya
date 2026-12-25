@@ -86,7 +86,22 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "needs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/NeedLevel"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid input"
@@ -211,7 +226,22 @@
           "503": {
             "description": "Dependency unavailable"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                2,
+                3
+              ],
+              "default": 2
+            }
+          }
+        ]
       }
     },
     "/api/v1/surveys/latest": {
@@ -912,7 +942,8 @@
           },
           "version": {
             "enum": [
-              2
+              2,
+              3
             ],
             "type": "integer"
           },
@@ -985,6 +1016,97 @@
                 "obstacles"
               ]
             }
+          },
+          "urgency": {
+            "description": "Version 3 only",
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "housing",
+                "expenses",
+                "work",
+                "connection",
+                "daily"
+              ]
+            },
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "today",
+                "week",
+                "later"
+              ]
+            }
+          },
+          "support": {
+            "description": "Version 3 only",
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "housing",
+                "expenses",
+                "work",
+                "connection",
+                "daily"
+              ]
+            },
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "priority": {
+            "description": "Version 3 only",
+            "type": "string",
+            "enum": [
+              "housing",
+              "expenses",
+              "work",
+              "connection",
+              "daily"
+            ]
+          }
+        }
+      },
+      "NeedLevel": {
+        "type": "object",
+        "required": [
+          "topic",
+          "level"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "safety",
+              "housing",
+              "expenses",
+              "work",
+              "connection",
+              "daily"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "now",
+              "week",
+              "plan",
+              "supported",
+              "unknown"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "first_step": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
           }
         }
       }

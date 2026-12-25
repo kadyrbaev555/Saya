@@ -79,7 +79,9 @@ test("подача, модерация, жалоба и снятие анкет�
   await page.getByRole("link", { name: /Пройти опрос/ }).click();
   await page.getByRole("button", { name: "Пропустить вопрос" }).click();
   await page.getByRole("button", { name: "Пропустить вопрос" }).click();
-  await page.getByRole("button", { name: "1", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Хватает только на самое срочное" })
+    .click();
   await page.getByRole("button", { name: "Дальше" }).click();
   for (let i = 0; i < 4; i++)
     await page.getByRole("button", { name: "Пропустить вопрос" }).click();

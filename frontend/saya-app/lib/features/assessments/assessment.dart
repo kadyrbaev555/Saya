@@ -1,6 +1,6 @@
 import 'dart:async';
+import 'needs.dart';
 import 'weekly.dart';
-import '../support/appeals.dart';
 import '../support/support.dart';
 import 'package:go_router/go_router.dart';
 import '../surveys/survey.dart';
@@ -55,8 +55,21 @@ class AssessmentPage extends ConsumerWidget {
                     ),
                   ],
                 ),
-            data:
-                (data) => ListView(
+            data: (data) {
+              // Version 3 links each main need to its help.
+              final linked =
+                  data['version'] == 3
+                      ? {
+                        'emergency',
+                        'safety',
+                        ...mainNeeds(data).map((n) => n['direction']),
+                      }
+                      : <dynamic>{};
+              final others = [
+                for (final key in (data['directions'] as List? ?? []))
+                  if (!linked.contains(key)) key as String,
+              ];
+              return ListView(
                   padding: const EdgeInsets.all(24),
                   children: [
                     Text(
@@ -73,9 +86,12 @@ class AssessmentPage extends ConsumerWidget {
                       (key) => key == 'emergency' || key == 'safety',
                     ))
                       const SafetyContacts(),
-                    if (data['version'] == 2 &&
+                    if ((data['version'] == 2 || data['version'] == 3) &&
                         data['status'] == 'completed') ...[
                       const WeeklyPushButton(),
+                      if (data['version'] == 3)
+                        NeedsView(data: data)
+                      else ...[
                       if (data['percentage'] != null)
                         Text(
                           'Моя оценка недели — ${data['percentage']}%',
@@ -88,43 +104,20 @@ class AssessmentPage extends ConsumerWidget {
                       ),
                       for (final e in ((data['ratings'] as Map?) ?? {}).entries)
                         Text('${topicLabels[e.key]} · ${e.value}/4'),
+                      ],
                       if ((data['summary'] ?? '') != '')
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Text(data['summary']),
                         ),
-                      for (final key in (data['directions'] as List? ?? []))
-                        if (key == 'financial')
-                          Builder(
-                            builder: (_) {
-                              final entries =
-                                  ref
-                                          .watch(weeklyProvider(''))
-                                          .asData
-                                          ?.value['entries']
-                                      as List? ??
-                                  [];
-                              if (entries.isEmpty || entries.first['id'] != id)
-                                return const SizedBox.shrink();
-                              return OutlinedButton(
-                                onPressed:
-                                    () => editAppeal(
-                                      context,
-                                      ref,
-                                      id,
-                                      data['summary'] as String? ?? '',
-                                    ),
-                                child: const Text(
-                                  'Денежная поддержка · подготовить анкету',
-                                ),
-                              );
-                            },
-                          )
-                        else if (needLabels.containsKey(key))
-                          OutlinedButton(
-                            onPressed: () => context.push('/support/$key'),
-                            child: Text(needLabels[key]!),
-                          ),
+                      if (others.isNotEmpty && data['version'] == 3)
+                        const Text('Куда ещё обратиться'),
+                      for (final key in others)
+                        DirectionLink(
+                          direction: key,
+                          assessment: id,
+                          summary: data['summary'] as String? ?? '',
+                        ),
                     ],
                     TextButton(
                       onPressed: () => context.go('/profile'),
@@ -141,7 +134,8 @@ class AssessmentPage extends ConsumerWidget {
                         child: Text(recommendation as String),
                       ),
                   ],
-                ),
+                );
+            },
           ),
         ),
       ),

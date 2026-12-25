@@ -23,6 +23,7 @@ import (
 	pb "saya/contracts/auth/v1"
 	wp "saya/contracts/workflow/v1"
 
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -323,26 +324,39 @@ func run() error {
 		}
 		c.JSON(200, gin.H{"id": op.Id})
 	})
-	for path, method := range map[string]func(context.Context, *wp.Empty, ...grpc.CallOption) (*wp.Questionnaire, error){"/api/v1/surveys/current": survey.Current, "/api/v1/surveys/interview": survey.Interview} {
-		r.GET(path, authenticate, func(c *gin.Context) {
-			v, e := method(c.Request.Context(), &wp.Empty{})
-			if e != nil {
-				fail(c, e)
-				return
-			}
-			questions := []gin.H{}
-			for _, q := range v.Questions {
-				questions = append(questions, gin.H{"id": q.Id, "label": q.Label, "variants": q.Variants})
-			}
-			c.JSON(200, gin.H{"id": v.Id, "version": v.Version, "questions": questions, "disclaimer": v.Disclaimer})
-		})
+	questionnaire := func(c *gin.Context, v *wp.Questionnaire, err error) {
+		if err != nil {
+			fail(c, err)
+			return
+		}
+		questions := []gin.H{}
+		for _, q := range v.Questions {
+			questions = append(questions, gin.H{"id": q.Id, "label": q.Label, "variants": q.Variants, "scale": q.Scale})
+		}
+		c.JSON(200, gin.H{"id": v.Id, "version": v.Version, "questions": questions, "disclaimer": v.Disclaimer})
 	}
+	r.GET("/api/v1/surveys/current", authenticate, func(c *gin.Context) {
+		v, err := survey.Current(c.Request.Context(), &wp.Empty{})
+		questionnaire(c, v, err)
+	})
+	r.GET("/api/v1/surveys/interview", authenticate, func(c *gin.Context) {
+		version, err := strconv.ParseInt(c.DefaultQuery("version", "2"), 10, 32)
+		if err != nil {
+			c.Status(400)
+			return
+		}
+		v, err := survey.Interview(c.Request.Context(), &wp.InterviewRequest{Version: int32(version)})
+		questionnaire(c, v, err)
+	})
 	r.POST("/api/v1/surveys/submissions", authenticate, func(c *gin.Context) {
 		var body struct {
 			Responses       map[string]string `json:"responses"`
 			Ratings         map[string]int32  `json:"ratings"`
 			Summary         string            `json:"summary"`
 			Needs           []string          `json:"needs"`
+			Urgency         map[string]string `json:"urgency"`
+			Support         map[string]bool   `json:"support"`
+			Priority        string            `json:"priority"`
 			QuestionFocus   map[string]string `json:"question_focus"`
 			QuestionnaireID string            `json:"questionnaire_id"`
 			Version         int32             `json:"version"`
@@ -355,7 +369,7 @@ func run() error {
 			c.Status(400)
 			return
 		}
-		v, e := survey.Submit(c.Request.Context(), &wp.Submission{UserId: c.GetString("user_id"), QuestionnaireId: body.QuestionnaireID, Version: body.Version, QuestionFocus: body.QuestionFocus, Responses: body.Responses, Ratings: body.Ratings, Summary: body.Summary, Needs: body.Needs, Answers: body.Answers, Consent: body.Consent, ExternalLlmConsent: body.ExternalConsent, IdempotencyKey: body.IdempotencyKey})
+		v, e := survey.Submit(c.Request.Context(), &wp.Submission{UserId: c.GetString("user_id"), QuestionnaireId: body.QuestionnaireID, Version: body.Version, QuestionFocus: body.QuestionFocus, Responses: body.Responses, Ratings: body.Ratings, Summary: body.Summary, Needs: body.Needs, Urgency: body.Urgency, Support: body.Support, Priority: body.Priority, Answers: body.Answers, Consent: body.Consent, ExternalLlmConsent: body.ExternalConsent, IdempotencyKey: body.IdempotencyKey})
 		if e != nil {
 			fail(c, e)
 			return
@@ -371,7 +385,7 @@ func run() error {
 		}
 		entries := make([]gin.H, 0, len(v.Entries))
 		for _, e := range v.Entries {
-			entries = append(entries, gin.H{"id": e.Id, "completed_at": e.CompletedAt, "version": e.Version, "percentage": e.Percentage, "ratings": e.Ratings, "directions": e.Directions})
+			entries = append(entries, gin.H{"id": e.Id, "completed_at": e.CompletedAt, "version": e.Version, "percentage": e.Percentage, "ratings": e.Ratings, "directions": e.Directions, "needs": needLevels(e.Needs)})
 		}
 		c.JSON(200, gin.H{"entries": entries, "next_due": v.NextDue, "reminder_due": v.ReminderDue, "next_cursor": v.NextCursor, "push_available": v.PushAvailable})
 	})
@@ -401,7 +415,7 @@ func run() error {
 			fail(c, e)
 			return
 		}
-		c.JSON(200, gin.H{"id": v.Id, "status": v.Status, "version": v.Version, "summary": v.Summary, "ratings": v.Ratings, "percentage": v.Percentage, "directions": v.Directions, "immediate_threat_reported": v.ImmediateThreatReported, "recommendations": v.Recommendations, "disclaimer": v.Disclaimer, "provider": v.Provider})
+		c.JSON(200, gin.H{"id": v.Id, "status": v.Status, "version": v.Version, "summary": v.Summary, "ratings": v.Ratings, "percentage": v.Percentage, "directions": v.Directions, "needs": needLevels(v.Needs), "immediate_threat_reported": v.ImmediateThreatReported, "recommendations": v.Recommendations, "disclaimer": v.Disclaimer, "provider": v.Provider})
 	})
 	r.POST("/api/v1/support/vacancies", authenticate, vacancySearch(&http.Client{Timeout: 6 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, cfg.HHAppToken))
 	r.GET("/api/v1/users/me", authenticate, func(c *gin.Context) {
@@ -462,4 +476,12 @@ func run() error {
 		return nil
 	}
 	return e
+}
+
+func needLevels(items []*wp.NeedLevel) []gin.H {
+	out := make([]gin.H, 0, len(items))
+	for _, n := range items {
+		out = append(out, gin.H{"topic": n.Topic, "level": n.Level, "reasons": n.Reasons, "first_step": n.FirstStep, "direction": n.Direction})
+	}
+	return out
 }

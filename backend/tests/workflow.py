@@ -38,3 +38,13 @@ assert result['status']=='completed' and result['provider']=='self-report',resul
 assert result['directions']==['emergency','safety','housing','jobs'],result
 assert call('/assessments/'+operation['id'],other)[0]==404
 print('PASS weekly self-assessment is complete on the first read and puts safety first')
+code,interview=call('/surveys/interview',token);assert code==200 and interview['version']==2,code
+code,interview=call('/surveys/interview?version=3',token);assert code==200 and interview['version']==3 and len(interview['questions'][0]['scale'])==5
+assert call('/surveys/interview?version=9',token)[0]==400
+detailed={'questionnaire_id':'saya-week','version':3,'ratings':{'housing':3,'work':1},'urgency':{'housing':'today'},'support':{'housing':False},'priority':'work','answers':{},'consent':True,'external_llm_consent':False,'idempotency_key':str(uuid.uuid4())}
+assert call('/surveys/submissions',token,dict(detailed,version=2))[0]==400
+code,operation=call('/surveys/submissions',token,detailed);assert code==202,code
+code,result=call('/assessments/'+operation['id'],token);assert code==200 and result['version']==3 and result['percentage'] is None,result
+first=result['needs'][0];assert (first['topic'],first['level'],first['direction'])==('housing','now','housing') and len(first['reasons'])==2 and first['first_step'],first
+code,history=call('/weekly/history',token);assert code==200 and history['entries'][0]['needs'][0]['topic']=='housing',history
+print('PASS interview version 3 is opt-in, grades each need and explains it; version 2 stays default')
