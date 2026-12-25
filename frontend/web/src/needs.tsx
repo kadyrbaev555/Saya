@@ -112,9 +112,28 @@ export function Needs({
 }) {
   const main = mainNeeds(needs);
   const rest = needs.filter((n) => n.topic !== "safety" && !main.includes(n));
+  const unsafe = needs.some((n) => n.topic === "safety" && n.level === "now");
+  const answered = needs.some(
+    (n) => n.topic !== "safety" && n.level !== "unknown",
+  );
   return (
     <>
-      <h2>{main.length ? "С чего начать" : "Срочных потребностей не видно"}</h2>
+      <h2>
+        {main.length
+          ? "С чего начать"
+          : !answered
+            ? "Подсказать пока нечего"
+            : unsafe
+              ? "Остальные темы"
+              : "Срочных потребностей не видно"}
+      </h2>
+      {!answered && (
+        <p>
+          Вы не выбрали варианты по темам, а текст ответов SAYA сама не
+          оценивает. <Link to="/survey">Пройти опрос ещё раз</Link> или{" "}
+          <Link to="/home">выбрать помощь самостоятельно</Link>.
+        </p>
+      )}
       {main.map((n) => (
         <article className={"history-entry need " + n.level} key={n.topic}>
           <h3>{topics[n.topic]}</h3>
@@ -127,6 +146,11 @@ export function Needs({
             assessment={assessment}
             summary={summary}
           />
+          {n.direction === "financial" && (
+            <p>
+              <Link to="/support/social">{directions.social}</Link>
+            </p>
+          )}
           <details>
             <summary>Почему так</summary>
             <ul>
@@ -138,7 +162,7 @@ export function Needs({
           <Outcome need={n} assessment={assessment} />
         </article>
       ))}
-      {rest.length > 0 && (
+      {answered && rest.length > 0 && (
         <ul>
           {rest.map((n) => (
             <li key={n.topic}>

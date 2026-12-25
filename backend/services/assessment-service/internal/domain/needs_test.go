@@ -231,6 +231,27 @@ func TestDirectionsKeepFinancialHelpExplicit(t *testing.T) {
 	}
 }
 
+func TestChosenPriorityIsNeverIgnored(t *testing.T) {
+	a := Answers{Priority: "work"}
+	needs := Evaluate(a)
+	if n := needs[0]; n.Topic != "work" || n.Level != LevelPlan || !slices.Contains(n.Reasons, "priority") {
+		t.Fatal("a priority without a rating is lost", needs)
+	}
+	if got := Directions(a, needs); !slices.Equal(got, []string{"jobs"}) {
+		t.Fatal("no help for the priority", got)
+	}
+	a.Ratings = map[string]int32{"work": 4, "housing": 1}
+	if needs = Evaluate(a); needs[0].Topic != "housing" || needs[1].Topic != "work" || needs[1].Level != LevelPlan {
+		t.Fatal("a priority must not overtake an urgent need", needs)
+	}
+	// Choosing a priority is not a worse situation.
+	signal := Signal{SourceVersion: 3, Ratings: map[string]int32{"work": 4}, Priority: "work"}
+	signal.Follow(Signal{SourceVersion: 3, Ratings: map[string]int32{"work": 4}}, nil)
+	if n := Evaluate(signal.answers())[0]; n.Topic != "work" || n.Trend != "" {
+		t.Fatal("priority counted as a change", n)
+	}
+}
+
 func TestPriorityLeadsItsLevelOnly(t *testing.T) {
 	a := Answers{Ratings: map[string]int32{"housing": 0, "daily": 1, "work": 1}, Priority: "work"}
 	needs := Evaluate(a)

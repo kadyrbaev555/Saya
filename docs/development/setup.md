@@ -1,6 +1,6 @@
 # setup
 
-Для веба установите Go 1.25.1+, Docker Compose, GNU Make, Node.js 22.12+ и зависимости командой `npm ci --prefix frontend/web`. Flutter SDK используется для мобильных и настольного клиентов.
+Для веба установите Go 1.25.1+, Docker Compose, GNU Make, Node.js 22.12+ и зависимости командой `npm ci --prefix frontend/web`. Flutter SDK нужен только для замороженного клиента frontend/saya-app.
 
 Из корня: make dev-init (только один раз) → make dev-up → make dev-status. Остановка make dev-down не удаляет volumes. make dev-logs показывает логи. Запуск UI: make frontend-run; порт 3000 включён в Origin allowlist. Gateway localhost:8080, Centrifugo localhost:8000, Rabbit management localhost:15672 (saya, RABBIT_PASSWORD). Не выводить .env в общие логи.
 
@@ -15,10 +15,10 @@
 
 ## Конфигурация каждого сервиса
 
-Пять серверов читают типизированный Config через собственный
+Шесть серверов читают типизированный Config через собственный
 `backend/services/<service>/internal/bootstrap/config.go`.
 Файлы `.env` и `.env.example` находятся в каталоге каждого сервиса:
-auth-service, api-gateway, survey-service, assessment-service, ai-service.
+auth-service, api-gateway, survey-service, assessment-service, ai-service, support-service.
 
 - Новый checkout: `make dev-init` создаёт инфраструктурные секреты и сервисные файлы.
 - Существующая установка: `make service-env` создаёт только отсутствующие сервисные файлы из существующего `backend/deployments/local/.env`; существующие файлы не перезаписываются.

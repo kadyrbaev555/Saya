@@ -513,7 +513,15 @@ function Interview({ data }: { data: Questionnaire }) {
                 {label}
               </label>
             ))}
-          {atRisk && <SafetyContacts />}
+          {atRisk && (
+            <>
+              <h3>Если дома небезопасно</h3>
+              <p>
+                Позвоните, когда это безопасно. SAYA не вызывает помощь за вас.
+              </p>
+              <SafetyContacts />
+            </>
+          )}
           <hr />
           <label className="check">
             <input

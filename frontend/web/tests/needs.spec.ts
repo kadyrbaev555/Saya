@@ -85,3 +85,41 @@ test("прежний результат открывается в исходно
   await expect(page.getByText("Жильё · 1/4")).toBeVisible();
   await expect(page.getByText("Направления поддержки")).toBeVisible();
 });
+
+test("мало ответов: приоритет учтён, опасность не теряется", async ({
+  page,
+  request,
+}) => {
+  await register(page, request);
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("/survey");
+  for (let i = 0; i < 6; i++) await press("Пропустить вопрос");
+  await press("Работа");
+  await press("Проверить ответы");
+  await page.getByLabel(/Подтверждаю описание/).check();
+  await press("Сохранить результат");
+  const card = page.getByRole("article").filter({ hasText: "Работа" });
+  await expect(card).toContainText("Можно планировать");
+  await card.getByText("Почему так").click();
+  await expect(card).toContainText("Вы выбрали это первым");
+
+  await page.goto("/survey");
+  await press("Дома мне небезопасно");
+  await press("Дальше");
+  for (let i = 0; i < 6; i++) await press("Пропустить вопрос");
+  await page.getByLabel(/Подтверждаю описание/).check();
+  await press("Сохранить результат");
+  await expect(
+    page.getByRole("heading", { name: "Сначала безопасность" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Подсказать пока нечего" }),
+  ).toBeVisible();
+  await expect(page.getByText("Срочных потребностей не видно")).toHaveCount(0);
+
+  await page.goto("/assessment/" + crypto.randomUUID());
+  await expect(
+    page.getByRole("heading", { name: "Результата нет" }),
+  ).toBeVisible();
+});

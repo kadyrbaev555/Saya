@@ -87,6 +87,7 @@
   overflow-wrap: anywhere;
 }
 .week .text {
+  text-align: left;
   margin-right: 18px;
 }
 .week hr {
