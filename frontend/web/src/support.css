@@ -40,6 +40,7 @@
   background: #e5eddf;
 }
 .week select {
+  margin: 8px 18px 8px 0;
   padding: 12px;
   border-radius: 8px;
   font: inherit;

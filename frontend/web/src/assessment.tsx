@@ -98,6 +98,7 @@ export function Assessment({ owner }: { owner: string }) {
 function ResultPage({ id, owner }: { id: string; owner: string }) {
   const [result, setResult] = useState<Result>();
   const [error, setError] = useState(false);
+  const [missing, setMissing] = useState(false);
   const [attempt, retry] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -135,7 +136,11 @@ function ResultPage({ id, owner }: { id: string; owner: string }) {
           done = true;
           client.disconnect();
         }
-        if (!signal.aborted && (done || !settled)) setError(true);
+        if (signal.aborted) return;
+        if (err instanceof ApiError && [400, 404].includes(err.status)) {
+          setResult(undefined);
+          setMissing(true);
+        } else if (done || !settled) setError(true);
       } finally {
         running = false;
         if (!signal.aborted && !done && (queued || !settled))
@@ -161,6 +166,14 @@ function ResultPage({ id, owner }: { id: string; owner: string }) {
       client.disconnect();
     };
   }, [owner, id, attempt]);
+  if (missing)
+    return (
+      <section className="week">
+        <Link to="/history">← К истории</Link>
+        <h1>Результата нет</h1>
+        <p>Он удалён или открыт в другом аккаунте.</p>
+      </section>
+    );
   const summary = result?.summary ?? "";
   // Version 3 links each main need to its help, and safety has its own block.
   const shown =
@@ -168,7 +181,10 @@ function ResultPage({ id, owner }: { id: string; owner: string }) {
       ? [
           "emergency",
           "safety",
-          ...mainNeeds(result.needs ?? []).map((n) => n.direction),
+          ...mainNeeds(result.needs ?? []).flatMap((n) =>
+            // The money card also links to social organisations.
+            n.direction === "financial" ? ["financial", "social"] : n.direction,
+          ),
         ]
       : [];
   const others = (result?.directions ?? []).filter((k) => !shown.includes(k));
