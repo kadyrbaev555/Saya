@@ -6,7 +6,6 @@ import (
 	"log/slog"
 	"os"
 	pb "saya/contracts/workflow/v1"
-	"saya/messaging"
 	"saya/platform"
 	"saya/survey-service/internal/adapters"
 	"saya/survey-service/internal/application"
@@ -32,17 +31,8 @@ func run() error {
 		return e
 	}
 	defer db.Close()
-	bus, e := messaging.Open(cfg.RabbitURL, "saya.assessment.v1")
-	if e != nil {
-		return e
-	}
-	defer bus.Close()
-	platform.Loop(ctx, func(c context.Context) error {
-		e := platform.Deliver(c, db, bus.Publish)
-		if e != nil && bus.IsClosed() {
-			cancel()
-		}
-		return e
+	platform.Supervise(ctx, "outbox", func(c context.Context) error {
+		return platform.Relay(c, db, cfg.RabbitURL, "saya.assessment.v1")
 	})
 	return platform.Serve(ctx, func(s *grpc.Server) {
 		pb.RegisterSurveyServer(s, &adapters.Server{Service: application.Service{Repo: adapters.Repository{DB: db}}})
