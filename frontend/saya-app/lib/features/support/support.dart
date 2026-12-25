@@ -27,6 +27,12 @@ enum Direction {
     'Волонтёрские организации',
     Icons.people_outline,
   ),
+  safety(
+    'safety',
+    'Безопасность',
+    'Если дома небезопасно',
+    Icons.shield_outlined,
+  ),
   emergency(
     'emergency',
     'Экстренная помощь',
@@ -37,6 +43,52 @@ enum Direction {
   const Direction(this.path, this.title, this.description, this.icon);
   final String path, title, description;
   final IconData icon;
+}
+
+/// Checked against gov.kz on 2026-12-25: /situations/677.
+const safetyContacts = [
+  ('112', 'Единая экстренная служба'),
+  ('102', 'Полиция'),
+  ('111', 'Защита семьи, женщин и детей, круглосуточно'),
+  ('150', 'Телефон доверия, круглосуточно и анонимно'),
+];
+
+class SafetyContacts extends ConsumerWidget {
+  const SafetyContacts({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    Future<void> open(String address) async {
+      try {
+        if (await ref.read(externalLinkProvider)(Uri.parse(address))) return;
+      } on PlatformException {
+        // Some devices have no application registered for telephone links.
+      }
+      if (context.mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Не удалось открыть $address')));
+    }
+
+    return Column(
+      children: [
+        for (final (number, label) in safetyContacts)
+          Card(
+            child: ListTile(
+              title: Text(number),
+              subtitle: Text(label),
+              trailing: const Icon(Icons.phone_outlined),
+              onTap: () => open('tel:$number'),
+            ),
+          ),
+        TextButton(
+          onPressed:
+              () => open('https://www.gov.kz/situations/677/1396?lang=ru'),
+          child: const Text('Кризисные центры по городам'),
+        ),
+      ],
+    );
+  }
 }
 
 class SupportHome extends StatelessWidget {
@@ -254,6 +306,7 @@ class _DirectionPageState extends ConsumerState<DirectionPage> {
                   ),
                 ],
               ],
+              if (direction == Direction.safety) const SafetyContacts(),
               if (direction == Direction.emergency)
                 for (final (number, label) in const [
                   ('112', 'Единая экстренная служба'),

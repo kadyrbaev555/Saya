@@ -19,9 +19,15 @@ type Signal struct {
 	Type                 SourceKind       `json:"type"`
 	SourceVersion        int32            `json:"source_version"`
 	ImmediateThreat      bool             `json:"immediate_threat"`
+	UnsafeAtHome         bool             `json:"unsafe_at_home,omitempty"`
 	InformationRequested bool             `json:"information_requested"`
 	ExternalConsent      bool             `json:"external_consent"`
 }
+
+// SelfAssessed reports whether the result is defined by the user's confirmed
+// ratings alone. External recommendations may only extend such a result.
+func (s Signal) SelfAssessed() bool { return s.SourceVersion == 2 }
+
 type Result struct {
 	Version         int32            `json:"version,omitempty"`
 	Ratings         map[string]int32 `json:"ratings,omitempty"`
@@ -37,6 +43,13 @@ type Result struct {
 }
 
 const Disclaimer = "Демонстрационный результат, не диагноз и не валидированная оценка риска. Сервис не вызывает экстренную помощь и не является кризисным центром."
+
+// SelfReport marks a result built without a language model.
+const SelfReport = "self-report"
+
+const weeklyDisclaimer = "Самооценка жизненной ситуации за неделю. Оценки по темам подтверждены вами. SAYA не вызывает экстренную помощь."
+
+const threatAdvice = "Вы отметили, что нужна экстренная помощь. Если это безопасно, перейдите в безопасное место и сами позвоните в экстренную службу. SAYA не вызывает её за вас."
 
 var Recommendations = map[string]string{"review_support_information": "Изучите доступную информацию о поддержке в удобное время.", "consider_trusted_contact": "Если это безопасно, рассмотрите обращение к человеку, которому доверяете.", "choose_safe_device": "При необходимости используйте устройство, к которому у посторонних нет доступа."}
 
@@ -57,7 +70,7 @@ func Build(id, status string, input Signal, codes []string, provider string) Res
 	r := Result{ID: id, Status: status, ImmediateThreat: input.ImmediateThreat, Disclaimer: Disclaimer, Provider: provider, Recommendations: []string{}}
 	if input.SourceVersion == 2 {
 		r.Version = 2
-		r.Disclaimer = "Самооценка жизненной ситуации за неделю. Оценки по темам подтверждены вами."
+		r.Disclaimer = weeklyDisclaimer
 		r.Summary = input.Summary
 		r.Ratings = input.Ratings
 		if len(input.Ratings) == 5 {
@@ -76,8 +89,12 @@ func Build(id, status string, input Signal, codes []string, provider string) Res
 				r.Directions = append(r.Directions, match.direction)
 			}
 		}
+		if input.UnsafeAtHome {
+			r.Directions = append([]string{"safety"}, r.Directions...)
+		}
 		if input.ImmediateThreat {
 			r.Directions = append([]string{"emergency"}, r.Directions...)
+			r.Recommendations = append(r.Recommendations, threatAdvice)
 		}
 		for _, code := range codes {
 			r.Recommendations = append(r.Recommendations, Recommendations[code])

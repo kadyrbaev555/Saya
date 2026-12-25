@@ -13,6 +13,7 @@ type Config struct {
 	JWTPublicKeys     string
 	WebOrigin         string
 	CookieSecure      bool
+	RateLimit         int
 }
 
 func LoadConfig() (Config, error) {
@@ -31,6 +32,7 @@ func LoadConfig() (Config, error) {
 		JWTPublicKeys:     r.String("JWT_PUBLIC_KEYS", ""),
 		WebOrigin:         r.URL("WEB_ORIGIN", "http", "https"),
 		CookieSecure:      r.Bool("COOKIE_SECURE", "true"),
+		RateLimit:         int(r.Uint("RATE_LIMIT_PER_MINUTE", "120", 1, 10000)),
 	}
 
 	return c, r.Err()

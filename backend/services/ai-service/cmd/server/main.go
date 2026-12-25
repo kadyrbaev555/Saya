@@ -56,19 +56,11 @@ func run() error {
 		return errors.New("unknown LLM_PROVIDER")
 	}
 	service := application.Service{Provider: provider, CallTimeout: callTimeout, Assessment: adapters.Assessment{Client: pb.NewAssessmentClient(connection)}}
-	bus, e := messaging.Open(cfg.RabbitURL, "saya.ai.v1")
-	if e != nil {
-		return e
-	}
-	defer bus.Close()
-	go func() {
-		if e := bus.Consume(ctx, func(c context.Context, event messaging.Event) error {
+	platform.Supervise(ctx, "AI consumer", func(c context.Context) error {
+		return platform.Consume(c, cfg.RabbitURL, "saya.ai.v1", func(c context.Context, event messaging.Event) error {
 			return service.Process(c, event.OperationID, event.UserID)
-		}); e != nil {
-			slog.Error("AI consumer unavailable")
-			cancel()
-		}
-	}()
+		})
+	})
 	assistant := application.InterviewAssistant{}
 	if gemini, ok := provider.(adapters.Gemini); ok {
 		assistant.Provider = gemini

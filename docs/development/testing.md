@@ -39,3 +39,5 @@ On a device with Google Play services, complete an interview and enable reminder
 Если порт занят, задайте `SAYA_TEST_WEB_PORT` и разрешите соответствующий origin в Gateway и Centrifugo тестового стенда. Для отдельного бэкенда укажите `SAYA_GATEWAY_URL` (адрес прокси Vite) и `VITE_WS_URL`.
 
 Для локального preview прокси WebSocket использует `SAYA_CENTRIFUGO_URL` (по умолчанию ws://127.0.0.1:8000). `SAYA_BROWSER_CHANNEL=msedge` запускает тесты в установленном Microsoft Edge.
+
+Полный набор Playwright превышает 120 запросов в минуту с одного адреса. На тестовом стенде задайте Gateway RATE_LIMIT_PER_MINUTE=1000, иначе последние тесты получат 429.

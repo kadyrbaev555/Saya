@@ -28,11 +28,11 @@ func (v Submission) ValidInterview() bool {
 		return false
 	}
 	for key := range v.Answers {
-		if key != "immediate_threat" {
+		if key != "immediate_threat" && key != "unsafe_at_home" {
 			return false
 		}
 	}
-	if len(v.Ratings)+len(v.Responses)+len(v.Needs) == 0 && strings.TrimSpace(v.Summary) == "" && !v.Answers["immediate_threat"] {
+	if len(v.Ratings)+len(v.Responses)+len(v.Needs) == 0 && strings.TrimSpace(v.Summary) == "" && !v.Answers["immediate_threat"] && !v.Answers["unsafe_at_home"] {
 		return false
 	}
 	allowed := map[string]bool{}

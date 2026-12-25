@@ -922,6 +922,9 @@
             "properties": {
               "immediate_threat": {
                 "type": "boolean"
+              },
+              "unsafe_at_home": {
+                "type": "boolean"
               }
             }
           },

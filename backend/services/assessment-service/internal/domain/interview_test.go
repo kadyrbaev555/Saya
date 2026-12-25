@@ -16,3 +16,18 @@ func TestInterviewAssessment(t *testing.T) {
 		t.Fatal("partial scale acquired a percentage")
 	}
 }
+
+func TestSafetyComesFirst(t *testing.T) {
+	in := Signal{SourceVersion: 2, Needs: []string{"jobs"}, ImmediateThreat: true, UnsafeAtHome: true}
+	for _, status := range []string{"pending", "completed"} {
+		r := Build("id", status, in, []string{"choose_safe_device"}, SelfReport)
+		if !slices.Equal(r.Directions, []string{"emergency", "safety", "jobs"}) || len(r.Recommendations) != 2 || r.Recommendations[0] != threatAdvice {
+			t.Fatalf("safety guidance missing in %s: %+v", status, r)
+		}
+	}
+	in.ImmediateThreat = false
+	r := Build("id", "completed", in, nil, SelfReport)
+	if !slices.Equal(r.Directions, []string{"safety", "jobs"}) || len(r.Recommendations) != 0 {
+		t.Fatalf("unexpected emergency guidance: %+v", r)
+	}
+}

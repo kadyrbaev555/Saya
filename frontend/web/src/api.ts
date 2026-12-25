@@ -37,6 +37,7 @@ export function publicGet<T>(path: string, signal?: AbortSignal) {
 }
 
 let access = "";
+let csrf = "";
 let refreshing: Promise<void> | undefined;
 export async function authorized<T>(
   path: string,
@@ -64,6 +65,7 @@ export async function authorized<T>(
       refreshing ??= csrfPost<Session>("refresh")
         .then((s) => {
           access = s.access_token;
+          csrf = s.csrf_token;
         })
         .finally(() => {
           refreshing = undefined;
@@ -75,6 +77,7 @@ export async function authorized<T>(
 }
 async function profile(session: Session) {
   access = session.access_token;
+  csrf = session.csrf_token;
   return request<Profile>("/users/me", {
     headers: { Authorization: "Bearer " + access },
   });
@@ -123,5 +126,18 @@ export const api = {
       if (!(error instanceof ApiError && error.status === 401)) throw error;
     }
     access = "";
+    csrf = "";
+  },
+  // Best effort for a page that is about to close: a single request that may
+  // outlive the document and needs no response.
+  leave() {
+    if (csrf)
+      void request<void>("/auth/logout", {
+        method: "POST",
+        keepalive: true,
+        headers: { "X-CSRF-Token": csrf },
+      }).catch(() => {});
+    access = "";
+    csrf = "";
   },
 };

@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { Weekly } from "./history";
 import { directions } from "./survey";
 import { authorized } from "./api";
+import { SafetyContacts } from "./safety";
 import "./support.css";
 
 const Housing = lazy(() => import("./housing"));
@@ -11,6 +12,7 @@ const descriptions: Record<string, string> = {
   jobs: "Вакансии по вашим навыкам",
   psychologist: "Подготовить обращение",
   social: "Волонтёрские организации",
+  safety: "Если дома небезопасно",
   emergency: "Номера служб Казахстана",
 };
 export function Home() {
@@ -217,7 +219,7 @@ export function Support({ signedIn }: { signedIn: boolean }) {
   const { kind = "" } = useParams();
   if (!Object.hasOwn(descriptions, kind))
     return <Navigate to="/home" replace />;
-  if (!signedIn && kind !== "emergency")
+  if (!signedIn && kind !== "emergency" && kind !== "safety")
     return <Navigate to="/login" replace />;
   return (
     <section className="week">
@@ -231,6 +233,14 @@ export function Support({ signedIn }: { signedIn: boolean }) {
         </Suspense>
       ) : kind === "jobs" ? (
         <Jobs />
+      ) : kind === "safety" ? (
+        <>
+          <SafetyContacts />
+          <p>
+            Быстрый выход завершает сессию и открывает нейтральную страницу.
+            Историю браузера он не удаляет.
+          </p>
+        </>
       ) : kind === "emergency" ? (
         <ul className="contacts">
           {Object.entries({

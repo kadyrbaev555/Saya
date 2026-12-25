@@ -3,6 +3,7 @@ import { Assessment, ProfileUpdates } from "./assessment";
 import { Home, Support } from "./support";
 import { History } from "./history";
 import { Appeals } from "./appeals";
+import { QuickExit } from "./safety";
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -307,7 +308,8 @@ function App() {
     <main>
       <Cover />
       <div className="content">
-        {["/support/emergency", "/appeals"].includes(
+        {!["/login", "/register"].includes(location.pathname) && <QuickExit />}
+        {["/support/emergency", "/support/safety", "/appeals"].includes(
           location.pathname.replace(/\/$/, ""),
         ) ? (
           <Routes>
@@ -437,6 +439,11 @@ function App() {
     </main>
   );
 }
+
+// Going back after a quick exit must not reveal a cached page.
+addEventListener("pageshow", (event) => {
+  if (event.persisted) location.reload();
+});
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>

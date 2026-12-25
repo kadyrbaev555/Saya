@@ -5,6 +5,7 @@ import { Weekly } from "./history";
 import { ApiError, authorized } from "./api";
 import { topics, directions } from "./survey";
 import { AppealEditor } from "./appeals";
+import { SafetyContacts } from "./safety";
 
 interface Result {
   status: "pending" | "completed" | "failed";
@@ -103,6 +104,8 @@ function ResultPage({ id, owner }: { id: string; owner: string }) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let running = false,
       queued = false,
+      // The result is final for polling, but recommendations may still arrive.
+      settled = false,
       done = false;
     const { client, subscription } = assessmentChannel(owner, signal);
     async function load() {
@@ -122,8 +125,7 @@ function ResultPage({ id, owner }: { id: string; owner: string }) {
         if (signal.aborted) return;
         setResult(current);
         setError(false);
-        done = current.status !== "pending";
-        if (done) client.disconnect();
+        settled = current.status !== "pending";
       } catch (err) {
         if (
           err instanceof ApiError &&
@@ -132,13 +134,12 @@ function ResultPage({ id, owner }: { id: string; owner: string }) {
           done = true;
           client.disconnect();
         }
-        if (!signal.aborted) setError(true);
+        if (!signal.aborted && (done || !settled)) setError(true);
       } finally {
         running = false;
-        if (!signal.aborted && !done) {
+        if (!signal.aborted && !done && (queued || !settled))
           timer = setTimeout(load, queued ? 0 : 3000);
-          queued = false;
-        }
+        queued = false;
       }
     }
     subscription.on("subscribed", () => void load());
@@ -183,6 +184,14 @@ function ResultPage({ id, owner }: { id: string; owner: string }) {
       {result && (
         <>
           <p>{result.disclaimer}</p>
+          {result.directions?.some((key) =>
+            ["emergency", "safety"].includes(key),
+          ) && (
+            <>
+              <h2>Сначала безопасность</h2>
+              <SafetyContacts />
+            </>
+          )}
           {result.status === "completed" && result.version === 2 && (
             <>
               <h2>

@@ -96,6 +96,7 @@ func TestAssessmentPersistence(t *testing.T) {
 	if e != nil || saved.Status != "completed" || saved.Percentage == nil || *saved.Percentage != 50 || saved.Summary != "Confirmed" {
 		t.Fatal("weekly result persistence", e)
 	}
+	checkSelfAssessment(t, r)
 	checkWeeklyLifecycle(t, r, weekly, user, signal)
 	checkAppeals(t, r)
 }

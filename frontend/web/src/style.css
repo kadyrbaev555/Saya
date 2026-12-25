@@ -237,3 +237,23 @@ dd {
     padding: 38px 14px;
   }
 }
+.quick-exit {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  /* Above Leaflet controls. */
+  z-index: 1100;
+  border: 0;
+  border-radius: 10px;
+  background: #93372e;
+  color: #fff;
+  font-weight: 600;
+  padding: 12px 16px;
+}
+@media (max-width: 720px) {
+  .quick-exit {
+    top: 16px;
+    right: 16px;
+    padding: 10px 12px;
+  }
+}

@@ -11,6 +11,7 @@ test("опрос без внешнего ИИ, восстановление ре
     if (req.url().endsWith("/interview/focus")) focusCalls++;
   });
   await page.getByRole("link", { name: /Пройти опрос/ }).click();
+  await page.getByRole("button", { name: "Пропустить вопрос" }).click();
   await page.getByLabel("Ваш ответ").fill("Демонстрационный ответ");
   await page.getByRole("button", { name: "0", exact: true }).click();
   await page.getByRole("button", { name: "Дальше" }).click();
@@ -27,6 +28,7 @@ test("опрос без внешнего ИИ, восстановление ре
   const payload = (await submitted).postDataJSON();
   expect(payload.external_llm_consent).toBe(false);
   expect(payload.ratings).toEqual({ housing: 0 });
+  expect(payload.answers).toEqual({ immediate_threat: false });
   expect(focusCalls).toBe(0);
   await expect(
     page.getByRole("heading", { name: "Результат готов" }),
